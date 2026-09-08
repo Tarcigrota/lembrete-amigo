@@ -17,7 +17,7 @@ type Search = { pessoa?: string };
 
 export const Route = createFileRoute("/_authenticated/mensagens")({
   validateSearch: (search: Record<string, unknown>): Search =>
-    typeof search.pessoa === "string" ? { pessoa: search.pessoa } : {},
+    typeof search['pessoa'] === "string" ? { pessoa: search['pessoa'] } : {},
   component: Mensagens,
 });
 

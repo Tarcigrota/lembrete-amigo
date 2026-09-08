@@ -19,6 +19,7 @@ import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authent
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
 import { Route as AuthenticatedPessoasRouteImport } from './routes/_authenticated/pessoas'
+import { Route as AuthenticatedPremiumRouteImport } from './routes/_authenticated/premium'
 import { Route as CartaoSlugRouteImport } from './routes/cartao.$slug'
 import { Route as AuthenticatedPessoasIdRouteImport } from './routes/_authenticated/pessoas.$id'
 
@@ -72,6 +73,11 @@ const AuthenticatedPessoasRoute = AuthenticatedPessoasRouteImport.update({
   path: '/pessoas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPremiumRoute = AuthenticatedPremiumRouteImport.update({
+  id: '/premium',
+  path: '/premium',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const CartaoSlugRoute = CartaoSlugRouteImport.update({
   id: '/cartao/$slug',
   path: '/cartao/$slug',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/painel': typeof AuthenticatedPainelRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/pessoas': typeof AuthenticatedPessoasRouteWithChildren
+  '/premium': typeof AuthenticatedPremiumRoute
   '/cartao/$slug': typeof CartaoSlugRoute
   '/pessoas/$id': typeof AuthenticatedPessoasIdRoute
 }
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/painel': typeof AuthenticatedPainelRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/pessoas': typeof AuthenticatedPessoasRouteWithChildren
+  '/premium': typeof AuthenticatedPremiumRoute
   '/cartao/$slug': typeof CartaoSlugRoute
   '/pessoas/$id': typeof AuthenticatedPessoasIdRoute
 }
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/pessoas': typeof AuthenticatedPessoasRouteWithChildren
+  '/_authenticated/premium': typeof AuthenticatedPremiumRoute
   '/cartao/$slug': typeof CartaoSlugRoute
   '/_authenticated/pessoas/$id': typeof AuthenticatedPessoasIdRoute
 }
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/painel'
     | '/perfil'
     | '/pessoas'
+    | '/premium'
     | '/cartao/$slug'
     | '/pessoas/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/painel'
     | '/perfil'
     | '/pessoas'
+    | '/premium'
     | '/cartao/$slug'
     | '/pessoas/$id'
   id:
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/_authenticated/painel'
     | '/_authenticated/perfil'
     | '/_authenticated/pessoas'
+    | '/_authenticated/premium'
     | '/cartao/$slug'
     | '/_authenticated/pessoas/$id'
   fileRoutesById: FileRoutesById
@@ -246,6 +258,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPessoasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/premium': {
+      id: '/_authenticated/premium'
+      path: '/premium'
+      fullPath: '/premium'
+      preLoaderRoute: typeof AuthenticatedPremiumRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/cartao/$slug': {
       id: '/cartao/$slug'
       path: '/cartao/$slug'
@@ -282,6 +301,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
   AuthenticatedPessoasRoute: typeof AuthenticatedPessoasRouteWithChildren
+  AuthenticatedPremiumRoute: typeof AuthenticatedPremiumRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -292,6 +312,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
   AuthenticatedPessoasRoute: AuthenticatedPessoasRouteWithChildren,
+  AuthenticatedPremiumRoute: AuthenticatedPremiumRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

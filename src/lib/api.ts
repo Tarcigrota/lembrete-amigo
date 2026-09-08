@@ -1,0 +1,95 @@
+import { supabase } from "@/integrations/supabase/client";
+
+export type Person = {
+  id: string;
+  user_id: string;
+  name: string;
+  nickname: string | null;
+  relationship: string | null;
+  phone: string | null;
+  email: string | null;
+  photo_url: string | null;
+  likes: string | null;
+  favorite_colors: string | null;
+  hobbies: string | null;
+  clothing_size: string | null;
+  notes: string | null;
+  preferred_tone: string | null;
+  created_at: string;
+};
+
+export type ImportantDate = {
+  id: string;
+  user_id: string;
+  person_id: string | null;
+  title: string;
+  date_type: string;
+  event_date: string;
+  repeats_yearly: boolean;
+  reminder_days_before: number;
+  notes: string | null;
+};
+
+export type Message = {
+  id: string;
+  person_id: string | null;
+  date_id: string | null;
+  occasion: string | null;
+  tone: string | null;
+  content: string;
+  is_favorite: boolean;
+  created_at: string;
+};
+
+export type CardRow = {
+  id: string;
+  person_id: string | null;
+  title: string;
+  message: string;
+  theme: string;
+  share_slug: string;
+  created_at: string;
+};
+
+export type NotificationRow = {
+  id: string;
+  person_id: string | null;
+  date_id: string | null;
+  title: string;
+  description: string | null;
+  remind_at: string;
+  is_read: boolean;
+  created_at: string;
+};
+
+async function unwrap<T>(p: PromiseLike<{ data: T | null; error: { message: string } | null }>) {
+  const { data, error } = await p;
+  if (error) throw new Error(error.message);
+  return (data ?? []) as T;
+}
+
+export const api = {
+  people: () =>
+    unwrap<Person[]>(supabase.from("people").select("*").order("name") as never),
+  person: async (id: string) => {
+    const { data, error } = await supabase.from("people").select("*").eq("id", id).maybeSingle();
+    if (error) throw new Error(error.message);
+    return data as Person | null;
+  },
+  dates: () =>
+    unwrap<ImportantDate[]>(
+      supabase.from("important_dates").select("*").order("event_date") as never,
+    ),
+  messages: () =>
+    unwrap<Message[]>(
+      supabase.from("messages").select("*").order("created_at", { ascending: false }) as never,
+    ),
+  cards: () =>
+    unwrap<CardRow[]>(
+      supabase.from("cards").select("*").order("created_at", { ascending: false }) as never,
+    ),
+  notifications: () =>
+    unwrap<NotificationRow[]>(
+      supabase.from("notifications").select("*").order("remind_at") as never,
+    ),
+};

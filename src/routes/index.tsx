@@ -1,24 +1,163 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Bell, CalendarHeart, Gift, Heart, Mail, Sparkles, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Lembre-me — nunca esqueça uma data especial" },
+      {
+        name: "description",
+        content:
+          "Guarde datas importantes, receba lembretes e crie mensagens e cartões personalizados para quem você ama.",
+      },
+      { property: "og:title", content: "Lembre-me — nunca esqueça uma data especial" },
+      {
+        property: "og:description",
+        content:
+          "Lembretes de aniversários e datas especiais, mensagens personalizadas e cartões para compartilhar.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Landing,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const FEATURES = [
+  {
+    icon: Users,
+    title: "Perfis detalhados",
+    text: "Gostos, hobbies, cores favoritas e tamanho de roupa — tudo num lugar só.",
+  },
+  {
+    icon: CalendarHeart,
+    title: "Datas que importam",
+    text: "Aniversários, casamentos e conquistas com repetição anual automática.",
+  },
+  {
+    icon: Bell,
+    title: "Lembretes na hora certa",
+    text: "Escolha quantos dias antes quer ser avisado dentro do app.",
+  },
+  {
+    icon: Sparkles,
+    title: "Mensagens personalizadas",
+    text: "Textos criados com base no perfil da pessoa e no tom que você escolher.",
+  },
+  {
+    icon: Mail,
+    title: "Cartões para compartilhar",
+    text: "Monte um cartão bonito e envie por link para quem quiser.",
+  },
+  {
+    icon: Gift,
+    title: "Histórico completo",
+    text: "Guarde suas mensagens favoritas e reutilize quando precisar.",
+  },
+];
+
+function Landing() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-brand-soft">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-6">
+        <div className="flex items-center gap-2">
+          <span className="flex size-10 items-center justify-center rounded-2xl bg-brand-gradient text-white">
+            <Heart className="size-5" aria-hidden />
+          </span>
+          <span className="font-display text-xl font-semibold">Lembre-me</span>
+        </div>
+        <Button asChild variant="ghost">
+          <Link to="/auth">Entrar</Link>
+        </Button>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl px-5 pb-20">
+        <section className="py-10 text-center md:py-16">
+          <p className="mx-auto mb-5 w-fit rounded-full border border-border bg-card px-4 py-1.5 text-xs font-bold tracking-wide text-muted-foreground uppercase">
+            Carinho não se esquece
+          </p>
+          <h1 className="mx-auto max-w-3xl font-display text-4xl leading-tight font-semibold md:text-6xl">
+            Nunca mais esqueça uma <span className="text-brand-gradient">data especial</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground md:text-lg">
+            O Lembre-me guarda as pessoas e as datas que importam para você, avisa com antecedência e
+            ajuda a criar mensagens e cartões cheios de significado.
+          </p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button asChild size="lg" className="bg-brand-gradient text-white hover:opacity-90">
+              <Link to="/auth">Começar de graça</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <a href="#como-funciona">Ver como funciona</a>
+            </Button>
+          </div>
+        </section>
+
+        <section aria-label="Demonstração" className="mx-auto max-w-2xl">
+          <div className="rounded-3xl border border-border bg-card/80 p-5 shadow-xl backdrop-blur">
+            <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+              Próximas datas
+            </p>
+            <ul className="mt-4 space-y-3">
+              {[
+                { name: "Aniversário da Maria", when: "Em 3 dias", emoji: "🎂" },
+                { name: "Casamento do João e Ana", when: "Em 12 dias", emoji: "💍" },
+                { name: "Formatura da Bia", when: "Em 28 dias", emoji: "🎓" },
+              ].map((item) => (
+                <li
+                  key={item.name}
+                  className="flex items-center justify-between rounded-2xl bg-muted/50 px-4 py-3"
+                >
+                  <span className="flex items-center gap-3 text-sm font-semibold">
+                    <span aria-hidden className="text-xl">
+                      {item.emoji}
+                    </span>
+                    {item.name}
+                  </span>
+                  <span className="text-xs font-bold text-primary">{item.when}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 rounded-2xl bg-brand-gradient p-5 text-white">
+              <p className="text-xs font-bold uppercase opacity-90">Mensagem sugerida</p>
+              <p className="mt-2 text-sm">
+                Maria, que este novo ano seja tão doce quanto o chocolate que você adora e tão leve
+                quanto suas manhãs de corrida. Feliz aniversário!
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="como-funciona" className="scroll-mt-8 pt-20">
+          <h2 className="text-center font-display text-3xl font-semibold">Como funciona</h2>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f) => (
+              <article key={f.title} className="rounded-3xl border border-border bg-card/80 p-6">
+                <span className="flex size-11 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
+                  <f.icon className="size-5" aria-hidden />
+                </span>
+                <h3 className="mt-4 font-display text-lg font-semibold">{f.title}</h3>
+                <p className="mt-1.5 text-sm text-muted-foreground">{f.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-20 rounded-3xl bg-brand-gradient px-6 py-12 text-center text-white">
+          <h2 className="font-display text-3xl font-semibold">Comece hoje, sem custo</h2>
+          <p className="mx-auto mt-3 max-w-md text-sm opacity-95">
+            Cadastre as pessoas queridas, guarde as datas e deixe o Lembre-me cuidar do resto.
+          </p>
+          <Button asChild size="lg" variant="secondary" className="mt-7">
+            <Link to="/auth">Criar minha conta</Link>
+          </Button>
+        </section>
+      </main>
+
+      <footer className="border-t border-border/60 px-5 py-8 text-center text-xs text-muted-foreground">
+        Lembre-me — feito para quem gosta de cuidar das pessoas.
+      </footer>
     </div>
   );
 }

@@ -1,0 +1,152 @@
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Mail, Pencil, Plus, Share2, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { api, type CardRow } from "@/lib/api";
+import { supabase } from "@/integrations/supabase/client";
+import { cardThemeClass } from "@/lib/dates";
+import { AppShell, EmptyState } from "@/components/AppShell";
+import { CardDialog } from "@/components/CardDialog";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/_authenticated/cartoes")({
+  component: Cartoes,
+});
+
+function Cartoes() {
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<CardRow | null>(null);
+  const queryClient = useQueryClient();
+
+  const people = useQuery({ queryKey: ["people"], queryFn: api.people });
+  const cards = useQuery({ queryKey: ["cards"], queryFn: api.cards });
+
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("cards").delete().eq("id", id);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["cards"] });
+      toast.success("Cartão apagado.");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  async function share(card: CardRow) {
+    const url = `${window.location.origin}/cartao/${card.share_slug}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: card.title, url });
+        return;
+      } catch {
+        /* usuário cancelou */
+      }
+    }
+    await navigator.clipboard.writeText(url);
+    toast.success("Link do cartão copiado!");
+  }
+
+  return (
+    <AppShell
+      title="Cartões"
+      subtitle="Crie e compartilhe cartões bonitos"
+      action={
+        <Button
+          className="bg-brand-gradient text-white hover:opacity-90"
+          onClick={() => {
+            setEditing(null);
+            setOpen(true);
+          }}
+        >
+          <Plus className="mr-1.5 size-4" aria-hidden />
+          Novo cartão
+        </Button>
+      }
+    >
+      {cards.isLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-56 rounded-3xl" />
+          ))}
+        </div>
+      ) : (cards.data?.length ?? 0) === 0 ? (
+        <EmptyState
+          icon={Mail}
+          title="Nenhum cartão criado"
+          description="Transforme uma mensagem em um cartão colorido e compartilhe por link."
+          action={
+            <Button
+              className="bg-brand-gradient text-white hover:opacity-90"
+              onClick={() => setOpen(true)}
+            >
+              Criar cartão
+            </Button>
+          }
+        />
+      ) : (
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {(cards.data ?? []).map((card) => {
+            const person = people.data?.find((p) => p.id === card.person_id);
+            return (
+              <li key={card.id} className="space-y-2">
+                <div
+                  className={cn(
+                    "flex min-h-52 flex-col justify-between rounded-3xl p-6 text-white shadow-lg",
+                    cardThemeClass(card.theme),
+                  )}
+                >
+                  <p className="font-display text-xl font-semibold">{card.title}</p>
+                  <p className="mt-3 line-clamp-5 text-sm whitespace-pre-line opacity-95">
+                    {card.message}
+                  </p>
+                  {person ? <p className="mt-4 text-xs opacity-90">Para {person.name}</p> : null}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="secondary" onClick={() => share(card)}>
+                    <Share2 className="mr-1.5 size-4" aria-hidden />
+                    Compartilhar
+                  </Button>
+                  <Button asChild size="sm" variant="ghost">
+                    <Link to="/cartao/$slug" params={{ slug: card.share_slug }}>
+                      Ver
+                    </Link>
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Editar ${card.title}`}
+                    onClick={() => {
+                      setEditing(card);
+                      setOpen(true);
+                    }}
+                  >
+                    <Pencil className="size-4" aria-hidden />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Apagar ${card.title}`}
+                    onClick={() => remove.mutate(card.id)}
+                  >
+                    <Trash2 className="size-4 text-destructive" aria-hidden />
+                  </Button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <CardDialog
+        open={open}
+        onOpenChange={setOpen}
+        people={people.data ?? []}
+        card={editing}
+      />
+    </AppShell>
+  );
+}

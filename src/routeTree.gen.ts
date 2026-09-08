@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedDatasRouteImport } from './routes/_authenticated/datas'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AuthenticatedPessoasRouteImport } from './routes/_authenticated/pessoas'
+import { Route as AuthenticatedPessoasIdRouteImport } from './routes/_authenticated/pessoas.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -45,20 +46,27 @@ const AuthenticatedPessoasRoute = AuthenticatedPessoasRouteImport.update({
   path: '/pessoas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPessoasIdRoute = AuthenticatedPessoasIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AuthenticatedPessoasRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/datas': typeof AuthenticatedDatasRoute
   '/painel': typeof AuthenticatedPainelRoute
-  '/pessoas': typeof AuthenticatedPessoasRoute
+  '/pessoas': typeof AuthenticatedPessoasRouteWithChildren
+  '/pessoas/$id': typeof AuthenticatedPessoasIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/datas': typeof AuthenticatedDatasRoute
   '/painel': typeof AuthenticatedPainelRoute
-  '/pessoas': typeof AuthenticatedPessoasRoute
+  '/pessoas': typeof AuthenticatedPessoasRouteWithChildren
+  '/pessoas/$id': typeof AuthenticatedPessoasIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -67,13 +75,14 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/datas': typeof AuthenticatedDatasRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
-  '/_authenticated/pessoas': typeof AuthenticatedPessoasRoute
+  '/_authenticated/pessoas': typeof AuthenticatedPessoasRouteWithChildren
+  '/_authenticated/pessoas/$id': typeof AuthenticatedPessoasIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/datas' | '/painel' | '/pessoas'
+  fullPaths: '/' | '/auth' | '/datas' | '/painel' | '/pessoas' | '/pessoas/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/datas' | '/painel' | '/pessoas'
+  to: '/' | '/auth' | '/datas' | '/painel' | '/pessoas' | '/pessoas/$id'
   id:
     | '__root__'
     | '/'
@@ -82,6 +91,7 @@ export interface FileRouteTypes {
     | '/_authenticated/datas'
     | '/_authenticated/painel'
     | '/_authenticated/pessoas'
+    | '/_authenticated/pessoas/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -134,19 +144,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPessoasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/pessoas/$id': {
+      id: '/_authenticated/pessoas/$id'
+      path: '/$id'
+      fullPath: '/pessoas/$id'
+      preLoaderRoute: typeof AuthenticatedPessoasIdRouteImport
+      parentRoute: typeof AuthenticatedPessoasRoute
+    }
   }
 }
+
+interface AuthenticatedPessoasRouteChildren {
+  AuthenticatedPessoasIdRoute: typeof AuthenticatedPessoasIdRoute
+}
+
+const AuthenticatedPessoasRouteChildren: AuthenticatedPessoasRouteChildren = {
+  AuthenticatedPessoasIdRoute: AuthenticatedPessoasIdRoute,
+}
+
+const AuthenticatedPessoasRouteWithChildren =
+  AuthenticatedPessoasRoute._addFileChildren(AuthenticatedPessoasRouteChildren)
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDatasRoute: typeof AuthenticatedDatasRoute
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
-  AuthenticatedPessoasRoute: typeof AuthenticatedPessoasRoute
+  AuthenticatedPessoasRoute: typeof AuthenticatedPessoasRouteWithChildren
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDatasRoute: AuthenticatedDatasRoute,
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
-  AuthenticatedPessoasRoute: AuthenticatedPessoasRoute,
+  AuthenticatedPessoasRoute: AuthenticatedPessoasRouteWithChildren,
 }
 
 const AuthenticatedRouteRouteWithChildren =

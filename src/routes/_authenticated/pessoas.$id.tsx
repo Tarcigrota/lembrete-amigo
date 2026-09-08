@@ -78,7 +78,7 @@ function PersonDetail() {
   return (
     <AppShell
       title={p.name}
-      subtitle={p.relationship ?? undefined}
+      subtitle={p.relationship ?? ""}
       action={
         <div className="flex gap-2">
           <Button variant="secondary" onClick={() => setEditOpen(true)}>

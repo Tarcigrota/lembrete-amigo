@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const Route = createFileRoute("/_authenticated/perfil")({
-  component: Perfil;
+  component: Perfil,
 });
 
 function Perfil() {

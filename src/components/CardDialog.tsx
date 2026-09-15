@@ -128,7 +128,7 @@ export function CardDialog({
 
           <fieldset className="space-y-2">
             <legend className="text-sm font-semibold">Tema visual</legend>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 rounded-xl border border-border/70 bg-muted/35 p-2">
               {CARD_THEMES.map((t) => (
                 <button
                   key={t.value}
@@ -150,7 +150,7 @@ export function CardDialog({
 
           <div
             className={cn(
-              "rounded-2xl p-6 text-center text-white shadow-lg",
+              "rounded-2xl p-6 text-center text-white shadow-lg shadow-primary/15",
               cardThemeClass(theme),
             )}
           >

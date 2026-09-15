@@ -115,14 +115,14 @@ function Pessoas() {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((person) => (
               <li key={person.id}>
-                <Card className="h-full">
+                <Card className="h-full border-border/80 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-md">
                   <CardContent className="flex h-full flex-col gap-4 p-5">
                     <div className="flex items-center gap-3">
                       <Avatar className="size-12">
                         {person.photo_url ? (
                           <AvatarImage src={person.photo_url} alt={person.name} />
                         ) : null}
-                        <AvatarFallback className="bg-brand-gradient text-white">
+                        <AvatarFallback className="bg-secondary font-bold text-primary">
                           {person.name.slice(0, 2).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>

@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap");
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -28,6 +29,8 @@
   --radius-4xl: calc(var(--radius) + 16px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
+  --color-body: var(--body);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -62,29 +65,36 @@
 }
 
 :root {
-  --radius: 1rem;
-  --background: oklch(0.99 0.008 320);
-  --foreground: oklch(0.27 0.05 300);
+  --radius: 0.875rem;
+  --background: oklch(0.976 0.008 75);
+  --foreground: oklch(0.32 0.052 290);
+  --heading: oklch(0.39 0.035 286);
+  --body: oklch(0.52 0.024 292);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.27 0.05 300);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.27 0.05 300);
-  --primary: oklch(0.58 0.17 300);
-  --primary-foreground: oklch(0.99 0.005 320);
-  --secondary: oklch(0.95 0.03 340);
-  --secondary-foreground: oklch(0.38 0.12 330);
-  --muted: oklch(0.96 0.015 320);
-  --muted-foreground: oklch(0.52 0.05 310);
-  --accent: oklch(0.93 0.05 20);
-  --accent-foreground: oklch(0.4 0.12 20);
+  --card-foreground: oklch(0.39 0.035 286);
+  --popover: oklch(0.995 0.003 75);
+  --popover-foreground: oklch(0.39 0.035 286);
+  --primary: oklch(0.47 0.17 285);
+  --primary-foreground: oklch(0.99 0.004 260);
+  --secondary: oklch(0.945 0.028 285);
+  --secondary-foreground: oklch(0.34 0.1 280);
+  --muted: oklch(0.948 0.012 75);
+  --muted-foreground: oklch(0.62 0.018 290);
+  --accent: oklch(0.91 0.065 72);
+  --accent-foreground: oklch(0.38 0.09 62);
   --destructive: oklch(0.6 0.21 20);
-  --destructive-foreground: oklch(0.99 0.005 320);
-  --border: oklch(0.91 0.02 320);
-  --input: oklch(0.91 0.02 320);
-  --ring: oklch(0.58 0.17 300);
-  --brand-lilac: oklch(0.7 0.14 300);
-  --brand-rose: oklch(0.78 0.13 350);
-  --brand-peach: oklch(0.87 0.09 55);
+  --destructive-foreground: oklch(0.99 0.004 260);
+  --border: oklch(0.895 0.012 75);
+  --input: oklch(0.87 0.014 75);
+  --ring: oklch(0.5 0.16 285);
+  --brand-indigo: oklch(0.43 0.16 275);
+  --brand-violet: oklch(0.55 0.16 300);
+  --brand-lilac: oklch(0.83 0.065 300);
+  --brand-rose: oklch(0.79 0.075 8);
+  --brand-peach: oklch(0.83 0.105 68);
+  --landing-heading: oklch(0.47 0.055 292);
+  --landing-body: oklch(0.56 0.03 292);
+  --landing-muted: oklch(0.67 0.022 292);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -103,6 +113,8 @@
 .dark {
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
+  --heading: oklch(0.93 0.018 285);
+  --body: oklch(0.78 0.025 280);
   --card: oklch(0.208 0.042 265.755);
   --card-foreground: oklch(0.984 0.003 247.858);
   --popover: oklch(0.208 0.042 265.755);
@@ -147,45 +159,266 @@
 }
 
 @theme inline {
+  --color-brand-indigo: var(--brand-indigo);
+  --color-brand-violet: var(--brand-violet);
   --color-brand-lilac: var(--brand-lilac);
   --color-brand-rose: var(--brand-rose);
   --color-brand-peach: var(--brand-peach);
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --color-landing-heading: var(--landing-heading);
+  --color-landing-body: var(--landing-body);
+  --color-landing-muted: var(--landing-muted);
+  --font-display: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
+    color: var(--body);
   }
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
+    letter-spacing: -0.04em;
+  }
+  h1 {
+    color: var(--foreground);
+  }
+  h2,
+  h3 {
+    color: var(--heading);
   }
 }
 
 @utility bg-brand-gradient {
   background-image: linear-gradient(
     135deg,
-    var(--brand-lilac) 0%,
-    var(--brand-rose) 55%,
-    var(--brand-peach) 100%
+    var(--brand-indigo) 0%,
+    var(--brand-violet) 100%
   );
 }
 
 @utility bg-brand-soft {
   background-image: linear-gradient(
     160deg,
-    oklch(0.97 0.03 300) 0%,
-    oklch(0.98 0.025 350) 50%,
-    oklch(0.98 0.03 60) 100%
+    oklch(0.977 0.009 75) 0%,
+    oklch(0.986 0.006 75) 52%,
+    oklch(0.972 0.014 68) 100%
   );
 }
 
 @utility text-brand-gradient {
-  background-image: linear-gradient(100deg, var(--brand-lilac), var(--brand-rose));
+  background-image: linear-gradient(100deg, var(--brand-indigo), var(--brand-violet));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+@utility text-brand-title {
+  background-image: linear-gradient(
+    104deg,
+    oklch(0.44 0.12 285) 0%,
+    oklch(0.52 0.115 298) 52%,
+    oklch(0.63 0.085 305) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Landing: decorative layers inspired by memory, nature, and gentle movement. */
+.landing-orbit,
+.landing-note,
+.landing-sprig,
+.landing-card-sprig {
+  pointer-events: none;
+  user-select: none;
+}
+
+.landing-orbit {
+  position: absolute;
+  border: 1px solid oklch(0.79 0.045 22 / 55%);
+  border-radius: 999px;
+}
+
+.landing-orbit--right {
+  top: 4.5rem;
+  right: -25rem;
+  width: 48rem;
+  height: 34rem;
+  transform: rotate(-25deg);
+}
+
+.landing-orbit--lower {
+  top: 34rem;
+  left: -34rem;
+  width: 48rem;
+  height: 34rem;
+  border-color: oklch(0.79 0.05 302 / 34%);
+  transform: rotate(22deg);
+}
+
+.landing-note {
+  position: absolute;
+  width: 9rem;
+  color: oklch(0.66 0.05 300 / 65%);
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+
+.landing-note--left {
+  top: 15rem;
+  left: 5vw;
+  transform: rotate(-7deg);
+}
+
+.landing-note--right {
+  top: 12rem;
+  right: 4vw;
+  color: oklch(0.74 0.045 20 / 72%);
+  transform: rotate(7deg);
+}
+
+.landing-note::after {
+  position: absolute;
+  bottom: -1.2rem;
+  left: 0.5rem;
+  width: 4.5rem;
+  height: 2px;
+  border-radius: 999px;
+  background: oklch(0.8 0.08 62 / 62%);
+  content: "";
+  transform: rotate(-9deg);
+}
+
+.landing-sprig {
+  position: absolute;
+  top: 31rem;
+  left: -1.5rem;
+  width: 12rem;
+  height: 22rem;
+  opacity: 0.58;
+}
+
+.landing-sprig::before {
+  position: absolute;
+  bottom: -1rem;
+  left: 4.25rem;
+  width: 1px;
+  height: 23rem;
+  background: linear-gradient(to top, oklch(0.7 0.04 300 / 10%), oklch(0.65 0.07 292 / 68%));
+  content: "";
+  transform: rotate(25deg);
+  transform-origin: bottom;
+}
+
+.landing-sprig span,
+.landing-card-sprig span {
+  position: absolute;
+  display: block;
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, oklch(0.86 0.05 292 / 34%), oklch(0.77 0.07 20 / 42%));
+  transform: rotate(var(--leaf-rotation));
+}
+
+.landing-sprig span:nth-child(1) {
+  top: 4rem;
+  left: 4.8rem;
+  width: 2.7rem;
+  height: 5.6rem;
+  --leaf-rotation: -18deg;
+}
+
+.landing-sprig span:nth-child(2) {
+  top: 8.25rem;
+  left: 6.25rem;
+  width: 3.1rem;
+  height: 6.5rem;
+  --leaf-rotation: 47deg;
+}
+
+.landing-sprig span:nth-child(3) {
+  top: 12.5rem;
+  left: 1.1rem;
+  width: 3.3rem;
+  height: 6.9rem;
+  --leaf-rotation: -59deg;
+}
+
+.landing-sprig span:nth-child(4) {
+  top: 16.5rem;
+  left: 4.3rem;
+  width: 2.8rem;
+  height: 6rem;
+  --leaf-rotation: 32deg;
+}
+
+.landing-card-sprig {
+  position: absolute;
+  right: -0.75rem;
+  bottom: -1.3rem;
+  width: 7.5rem;
+  height: 8rem;
+  opacity: 0.28;
+}
+
+.landing-card-sprig::before {
+  position: absolute;
+  right: 2.4rem;
+  bottom: -1rem;
+  width: 1px;
+  height: 8.5rem;
+  background: oklch(0.91 0.04 72 / 75%);
+  content: "";
+  transform: rotate(28deg);
+  transform-origin: bottom;
+}
+
+.landing-card-sprig span:nth-child(1) {
+  right: 1rem;
+  bottom: 4.5rem;
+  width: 1.6rem;
+  height: 3.5rem;
+  --leaf-rotation: 44deg;
+}
+
+.landing-card-sprig span:nth-child(2) {
+  right: 3.2rem;
+  bottom: 2.9rem;
+  width: 1.45rem;
+  height: 3.15rem;
+  --leaf-rotation: -47deg;
+}
+
+.landing-card-sprig span:nth-child(3) {
+  right: -0.1rem;
+  bottom: 1.75rem;
+  width: 1.4rem;
+  height: 3.4rem;
+  --leaf-rotation: 62deg;
+}
+
+@media (max-width: 1100px) {
+  .landing-note--right {
+    right: 1.5rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .landing-note,
+  .landing-sprig,
+  .landing-orbit--lower {
+    display: none;
+  }
+
+  .landing-orbit--right {
+    top: 7rem;
+    right: -32rem;
+    opacity: 0.65;
+  }
 }

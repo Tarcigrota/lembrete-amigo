@@ -56,7 +56,7 @@ function SharedCard() {
         <>
           <article
             className={cn(
-              "w-full max-w-md rounded-3xl p-8 text-white shadow-2xl",
+              "w-full max-w-md rounded-3xl border border-white/15 p-8 text-white shadow-2xl",
               cardThemeClass(card.data.theme),
             )}
           >

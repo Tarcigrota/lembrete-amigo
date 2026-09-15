@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bell, CalendarHeart, Gift, Heart, Mail, Sparkles, Users } from "lucide-react";
+import { Bell, Bookmark, CalendarDays, History, Mail, Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -31,7 +31,7 @@ const FEATURES = [
     text: "Gostos, hobbies, cores favoritas e tamanho de roupa — tudo num lugar só.",
   },
   {
-    icon: CalendarHeart,
+    icon: CalendarDays,
     title: "Datas que importam",
     text: "Aniversários, casamentos e conquistas com repetição anual automática.",
   },
@@ -51,7 +51,7 @@ const FEATURES = [
     text: "Monte um cartão bonito e envie por link para quem quiser.",
   },
   {
-    icon: Gift,
+    icon: History,
     title: "Histórico completo",
     text: "Guarde suas mensagens favoritas e reutilize quando precisar.",
   },
@@ -59,32 +59,48 @@ const FEATURES = [
 
 function Landing() {
   return (
-    <div className="min-h-screen bg-brand-soft">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-6">
+    <div className="relative isolate min-h-screen overflow-hidden bg-brand-soft text-landing-body">
+      <div aria-hidden className="landing-orbit landing-orbit--right" />
+      <div aria-hidden className="landing-orbit landing-orbit--lower" />
+      <p aria-hidden className="landing-note landing-note--left">
+        Pequenos lembretes,<br />grandes conexões.
+      </p>
+      <p aria-hidden className="landing-note landing-note--right">
+        Mais memórias<br />para um presente<br />mais leve.
+      </p>
+      <div aria-hidden className="landing-sprig">
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
+
+      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-6 md:py-7">
         <div className="flex items-center gap-2">
-          <span className="flex size-10 items-center justify-center rounded-2xl bg-brand-gradient text-white">
-            <Heart className="size-5" aria-hidden />
+          <span className="flex size-10 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-sm shadow-primary/25">
+            <Bookmark className="size-5" aria-hidden />
           </span>
-          <span className="font-display text-xl font-semibold">Lembre-me</span>
+          <span className="font-display text-lg font-bold tracking-tight text-landing-heading">Lembre-me</span>
         </div>
         <Button asChild variant="ghost">
           <Link to="/auth">Entrar</Link>
         </Button>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-5 pb-20">
-        <section className="py-10 text-center md:py-16">
-          <p className="mx-auto mb-5 w-fit rounded-full border border-border bg-card px-4 py-1.5 text-xs font-bold tracking-wide text-muted-foreground uppercase">
-            Carinho não se esquece
+      <main className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-20">
+        <section className="relative py-14 text-center md:py-24">
+          <div className="pointer-events-none absolute inset-x-0 top-12 -z-10 mx-auto h-64 max-w-2xl rounded-full bg-brand-lilac/20 blur-3xl" />
+          <div className="pointer-events-none absolute right-[12%] bottom-6 -z-10 size-28 rounded-full bg-brand-peach/15 blur-3xl" />
+          <p className="mx-auto mb-6 w-fit rounded-full border border-primary/8 bg-card/55 px-4 py-1.5 text-xs font-medium tracking-[0.14em] text-landing-muted uppercase shadow-sm">
+            Memória em movimento
           </p>
-          <h1 className="mx-auto max-w-3xl font-display text-4xl leading-tight font-semibold md:text-6xl">
-            Nunca mais esqueça uma <span className="text-brand-gradient">data especial</span>
+          <h1 className="mx-auto max-w-3xl font-display text-4xl leading-[1.07] font-medium tracking-[-0.045em] md:text-6xl">
+            <span className="text-brand-title">Lembre de quem importa.</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground md:text-lg">
-            O Lembre-me guarda as pessoas e as datas que importam para você, avisa com antecedência e
-            ajuda a criar mensagens e cartões cheios de significado.
+          <p className="mx-auto mt-7 max-w-xl text-xl leading-snug font-normal text-landing-body italic md:text-2xl">
+            Porque lembrar também é uma forma de cuidar.
           </p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" className="bg-brand-gradient text-white hover:opacity-90">
               <Link to="/auth">Começar de graça</Link>
             </Button>
@@ -94,58 +110,74 @@ function Landing() {
           </div>
         </section>
 
-        <section aria-label="Demonstração" className="mx-auto max-w-2xl">
-          <div className="rounded-3xl border border-border bg-card/80 p-5 shadow-xl backdrop-blur">
-            <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
-              Próximas datas
-            </p>
-            <ul className="mt-4 space-y-3">
-              {[
-                { name: "Aniversário da Maria", when: "Em 3 dias", emoji: "🎂" },
-                { name: "Casamento do João e Ana", when: "Em 12 dias", emoji: "💍" },
-                { name: "Formatura da Bia", when: "Em 28 dias", emoji: "🎓" },
-              ].map((item) => (
-                <li
-                  key={item.name}
-                  className="flex items-center justify-between rounded-2xl bg-muted/50 px-4 py-3"
-                >
-                  <span className="flex items-center gap-3 text-sm font-semibold">
-                    <span aria-hidden className="text-xl">
-                      {item.emoji}
-                    </span>
-                    {item.name}
-                  </span>
-                  <span className="text-xs font-bold text-primary">{item.when}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-4 rounded-2xl bg-brand-gradient p-5 text-white">
-              <p className="text-xs font-bold uppercase opacity-90">Mensagem sugerida</p>
-              <p className="mt-2 text-sm">
-                Maria, que este novo ano seja tão doce quanto o chocolate que você adora e tão leve
-                quanto suas manhãs de corrida. Feliz aniversário!
-              </p>
+        <section aria-label="Demonstração" className="mx-auto max-w-3xl">
+          <div className="overflow-hidden rounded-3xl border border-border/90 bg-card/90 shadow-2xl shadow-primary/8 backdrop-blur">
+            <div className="flex items-center justify-between border-b border-border/70 px-5 py-4">
+              <div>
+                <p className="text-xs font-bold tracking-[0.12em] text-landing-muted uppercase">Visão geral</p>
+                <p className="mt-1 font-display text-lg font-bold text-landing-heading">Próximos momentos</p>
+              </div>
+              <span className="rounded-lg bg-secondary px-3 py-1.5 text-xs font-bold text-landing-heading">Setembro</span>
+            </div>
+            <div className="grid gap-5 p-5 md:grid-cols-[1.15fr_0.85fr]">
+              <div>
+                <ul className="mt-4 space-y-3">
+                  {[
+                    { name: "Aniversário da Maria", when: "Em 3 dias", type: "AN" },
+                    { name: "Casamento do João e Ana", when: "Em 12 dias", type: "CS" },
+                    { name: "Formatura da Bia", when: "Em 28 dias", type: "FR" },
+                  ].map((item) => (
+                    <li
+                      key={item.name}
+                      className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/45 px-4 py-3"
+                    >
+                      <span className="flex items-center gap-3 text-sm font-semibold">
+                        <span aria-hidden className="flex size-9 items-center justify-center rounded-lg bg-secondary text-[10px] font-extrabold tracking-wide text-primary">
+                          {item.type}
+                        </span>
+                        {item.name}
+                      </span>
+                      <span className="rounded-md bg-accent px-2 py-1 text-xs font-bold text-accent-foreground">
+                        {item.when}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="relative overflow-hidden rounded-2xl bg-brand-gradient p-5 text-white shadow-lg shadow-primary/15">
+                <p className="relative z-10 text-xs font-bold tracking-[0.12em] uppercase opacity-75">Mensagem sugerida</p>
+                <p className="relative z-10 mt-3 text-sm leading-relaxed">
+                  Maria, que este novo ano seja tão doce quanto o chocolate que você adora e tão leve
+                  quanto suas manhãs de corrida. Feliz aniversário!
+                </p>
+                <div className="relative z-10 mt-5 h-1.5 w-20 rounded-full bg-brand-peach" />
+                <div aria-hidden className="landing-card-sprig">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <section id="como-funciona" className="scroll-mt-8 pt-20">
-          <h2 className="text-center font-display text-3xl font-semibold">Como funciona</h2>
+        <section id="como-funciona" className="scroll-mt-8 pt-24">
+          <h2 className="text-center font-display text-3xl font-bold text-landing-heading">Tudo o que importa, no tempo certo</h2>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
-              <article key={f.title} className="rounded-3xl border border-border bg-card/80 p-6">
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
+              <article key={f.title} className="rounded-2xl border border-border/80 bg-card/80 p-6 shadow-sm transition-shadow hover:shadow-md">
+                <span className="flex size-11 items-center justify-center rounded-xl bg-secondary text-primary">
                   <f.icon className="size-5" aria-hidden />
                 </span>
-                <h3 className="mt-4 font-display text-lg font-semibold">{f.title}</h3>
-                <p className="mt-1.5 text-sm text-muted-foreground">{f.text}</p>
+                <h3 className="mt-4 font-display text-lg font-bold text-landing-heading">{f.title}</h3>
+                <p className="mt-1.5 text-sm text-landing-muted">{f.text}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="mt-20 rounded-3xl bg-brand-gradient px-6 py-12 text-center text-white">
-          <h2 className="font-display text-3xl font-semibold">Comece hoje, sem custo</h2>
+        <section className="mt-20 rounded-3xl bg-brand-gradient px-6 py-12 text-center text-white shadow-xl shadow-primary/15">
+          <h2 className="font-display text-3xl font-bold">Organize seus próximos momentos</h2>
           <p className="mx-auto mt-3 max-w-md text-sm opacity-95">
             Cadastre as pessoas queridas, guarde as datas e deixe o Lembre-me cuidar do resto.
           </p>
@@ -155,7 +187,7 @@ function Landing() {
         </section>
       </main>
 
-      <footer className="border-t border-border/60 px-5 py-8 text-center text-xs text-muted-foreground">
+      <footer className="relative z-10 border-t border-border/60 px-5 py-8 text-center text-xs text-landing-muted">
         Lembre-me — feito para quem gosta de cuidar das pessoas.
       </footer>
     </div>

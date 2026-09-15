@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarHeart, ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api, type ImportantDate } from "@/lib/api";
 import { supabase } from "@/integrations/supabase/client";
@@ -102,7 +102,7 @@ function Datas() {
         </div>
       ) : (dates.data?.length ?? 0) === 0 ? (
         <EmptyState
-          icon={CalendarHeart}
+          icon={CalendarDays}
           title="Nenhuma data ainda"
           description="Cadastre aniversários, casamentos e datas especiais para receber lembretes com antecedência."
           action={
@@ -127,7 +127,7 @@ function Datas() {
                 const person = people.data?.find((p) => p.id === d.person_id);
                 return (
                   <li key={d.id}>
-                    <Card>
+                    <Card className="border-border/80 shadow-sm">
                       <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
                         <div className="flex items-center gap-3">
                           <span aria-hidden className="text-2xl">
@@ -142,7 +142,7 @@ function Datas() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">
+                          <span className="rounded-lg bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">
                             {countdownLabel(daysUntil(occurrence))}
                           </span>
                           <Button
@@ -174,7 +174,7 @@ function Datas() {
           </TabsContent>
 
           <TabsContent value="calendario" className="mt-6">
-            <Card>
+            <Card className="border-border/80 shadow-sm">
               <CardContent className="p-4 md:p-6">
                 <div className="mb-4 flex items-center justify-between">
                   <Button
@@ -212,7 +212,7 @@ function Datas() {
                         key={day}
                         className={cn(
                           "min-h-16 rounded-xl border border-border/60 p-1 text-left",
-                          events.length > 0 && "bg-brand-gradient text-white",
+                          events.length > 0 && "border-primary/15 bg-secondary text-secondary-foreground",
                         )}
                       >
                         <span className="text-xs font-bold">{day}</span>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, CalendarHeart, Pencil, Plus, Sparkles } from "lucide-react";
+import { ArrowLeft, CalendarDays, Pencil, Plus, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import {
   countdownLabel,
@@ -108,7 +108,7 @@ function PersonDetail() {
           <CardContent className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
             <Avatar className="size-20">
               {p.photo_url ? <AvatarImage src={p.photo_url} alt={p.name} /> : null}
-              <AvatarFallback className="bg-brand-gradient text-2xl text-white">
+              <AvatarFallback className="bg-secondary text-2xl text-primary">
                 {p.name.slice(0, 2).toUpperCase()}
               </AvatarFallback>
             </Avatar>
@@ -150,7 +150,7 @@ function PersonDetail() {
           </h3>
           {personDates.length === 0 ? (
             <EmptyState
-              icon={CalendarHeart}
+              icon={CalendarDays}
               title="Nenhuma data cadastrada"
               description={`Adicione o aniversário de ${p.nickname || p.name} para receber lembretes.`}
               action={
@@ -166,7 +166,7 @@ function PersonDetail() {
             <ul className="space-y-3">
               {personDates.map(({ d, occurrence }) => (
                 <li key={d.id}>
-                  <Card>
+                    <Card className="border-border/80 shadow-sm">
                     <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
                       <div className="flex items-center gap-3">
                         <span aria-hidden className="text-2xl">
@@ -179,7 +179,7 @@ function PersonDetail() {
                           </p>
                         </div>
                       </div>
-                      <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">
+                      <span className="rounded-lg bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">
                         {countdownLabel(daysUntil(occurrence))}
                       </span>
                     </CardContent>

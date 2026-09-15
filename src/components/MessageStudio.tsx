@@ -106,9 +106,9 @@ export function MessageStudio({
   }
 
   return (
-    <Card className="border-border/70">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 font-display text-xl">
+    <Card className="border-border/80 shadow-sm">
+      <CardHeader className="border-b border-border/60 pb-5">
+        <CardTitle className="flex items-center gap-2 font-display text-xl font-bold">
           <Sparkles className="size-5 text-primary" aria-hidden />
           Criar mensagem personalizada
         </CardTitle>
@@ -195,7 +195,7 @@ export function MessageStudio({
         <Button
           onClick={() => run.mutate()}
           disabled={run.isPending}
-          className="w-full bg-brand-gradient text-white hover:opacity-90"
+          className="w-full bg-brand-gradient text-white shadow-md shadow-primary/15 hover:opacity-90"
         >
           {run.isPending ? (
             <>
@@ -225,7 +225,7 @@ export function MessageStudio({
         ) : null}
 
         {content ? (
-          <div className="space-y-3">
+          <div className="space-y-3 rounded-xl border border-primary/15 bg-secondary/45 p-4">
             <Label htmlFor="m-content">Sua mensagem (pode editar)</Label>
             <Textarea
               id="m-content"

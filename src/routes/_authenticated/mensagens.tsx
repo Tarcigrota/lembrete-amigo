@@ -95,7 +95,7 @@ function Mensagens() {
         />
 
         <section aria-labelledby="historico">
-          <h2 id="historico" className="mb-3 flex items-center gap-2 font-display text-xl">
+          <h2 id="historico" className="mb-3 flex items-center gap-2 font-display text-xl font-bold">
             <Sparkles className="size-5 text-primary" aria-hidden />
             Histórico
           </h2>
@@ -111,7 +111,7 @@ function Mensagens() {
                 const person = people.data?.find((p) => p.id === m.person_id);
                 return (
                   <li key={m.id}>
-                    <Card>
+                    <Card className="border-border/80 shadow-sm">
                       <CardContent className="space-y-3 p-4">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                           <span className="font-bold text-foreground">

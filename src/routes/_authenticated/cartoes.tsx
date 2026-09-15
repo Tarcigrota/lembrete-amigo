@@ -95,7 +95,7 @@ function Cartoes() {
               <li key={card.id} className="space-y-2">
                 <div
                   className={cn(
-                    "flex min-h-52 flex-col justify-between rounded-3xl p-6 text-white shadow-lg",
+                    "flex min-h-52 flex-col justify-between rounded-2xl p-6 text-white shadow-lg",
                     cardThemeClass(card.theme),
                   )}
                 >

@@ -39,12 +39,14 @@ const PLANS = [
 
 function Premium() {
   return (
-    <AppShell title="Premium" subtitle="Mais espaço e mais carinho nos detalhes">
+    <AppShell title="Premium" subtitle="Mais recursos para cuidar dos seus momentos">
       <div className="space-y-8">
-        <div className="rounded-3xl bg-brand-gradient px-6 py-8 text-white">
-          <Crown className="size-8" aria-hidden />
-          <h2 className="mt-3 font-display text-2xl font-semibold">
-            Cuide de todo mundo que importa
+        <div className="rounded-3xl bg-brand-gradient px-6 py-8 text-white shadow-xl shadow-primary/15">
+          <span className="flex size-11 items-center justify-center rounded-xl bg-white/15">
+            <Crown className="size-6" aria-hidden />
+          </span>
+          <h2 className="mt-4 font-display text-2xl font-bold">
+            Mais memória para o que importa
           </h2>
           <p className="mt-2 max-w-lg text-sm opacity-95">
             O Premium libera pessoas ilimitadas, temas exclusivos de cartão e sugestões de presente
@@ -55,11 +57,11 @@ function Premium() {
         <ul className="grid gap-5 md:grid-cols-2">
           {PLANS.map((plan) => (
             <li key={plan.name}>
-              <Card className="h-full">
+              <Card className="h-full border-border/80 shadow-sm">
                 <CardContent className="flex h-full flex-col p-6">
-                  <p className="font-display text-xl font-semibold">{plan.name}</p>
+                  <p className="font-display text-xl font-bold">{plan.name}</p>
                   <p className="mt-2">
-                    <span className="font-display text-3xl font-semibold">{plan.price}</span>{" "}
+                    <span className="font-display text-3xl font-bold">{plan.price}</span>{" "}
                     <span className="text-sm text-muted-foreground">{plan.note}</span>
                   </p>
                   <ul className="mt-5 space-y-2 text-sm">

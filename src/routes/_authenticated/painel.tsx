@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, CalendarHeart, Plus, Sparkles, Users } from "lucide-react";
+import { Bell, CalendarDays, Plus, Sparkles, Users } from "lucide-react";
 import { api } from "@/lib/api";
 import {
   countdownLabel,
@@ -38,7 +38,7 @@ function Painel() {
   return (
     <AppShell
       title="Seu painel"
-      subtitle="As próximas datas e lembretes de quem você ama"
+      subtitle="As próximas datas e lembretes de quem importa para você"
       action={
         <Button asChild className="bg-brand-gradient text-white hover:opacity-90">
           <Link to="/pessoas">
@@ -52,7 +52,7 @@ function Painel() {
         <div className="grid gap-4 sm:grid-cols-3">
           {[
             { label: "Pessoas", value: people.data?.length ?? 0, icon: Users, to: "/pessoas" },
-            { label: "Datas salvas", value: dates.data?.length ?? 0, icon: CalendarHeart, to: "/datas" },
+            { label: "Datas salvas", value: dates.data?.length ?? 0, icon: CalendarDays, to: "/datas" },
             {
               label: "Mensagens criadas",
               value: messages.data?.length ?? 0,
@@ -61,14 +61,14 @@ function Painel() {
             },
           ].map((stat) => (
             <Link key={stat.label} to={stat.to} className="group">
-              <Card className="h-full transition-shadow group-hover:shadow-lg">
+              <Card className="h-full border-border/80 transition-all group-hover:-translate-y-0.5 group-hover:border-primary/20 group-hover:shadow-lg">
                 <CardContent className="flex items-center gap-4 p-5">
-                  <span className="flex size-11 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
+                  <span className="flex size-11 items-center justify-center rounded-xl bg-secondary text-primary">
                     <stat.icon className="size-5" aria-hidden />
                   </span>
                   <div>
-                    <p className="font-display text-2xl font-semibold">{stat.value}</p>
-                    <p className="text-xs font-semibold text-muted-foreground">{stat.label}</p>
+                    <p className="font-display text-2xl font-bold tabular-nums">{stat.value}</p>
+                    <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{stat.label}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -79,21 +79,21 @@ function Painel() {
         {alerts.length > 0 ? (
           <section aria-labelledby="lembretes">
             <h2 id="lembretes" className="mb-3 flex items-center gap-2 font-display text-xl">
-              <Bell className="size-5 text-primary" aria-hidden />
+              <Bell className="size-5 text-brand-peach" aria-hidden />
               Lembretes ativos
             </h2>
             <ul className="space-y-3">
               {alerts.map(({ date, occurrence, days }) => (
                 <li key={date.id}>
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-gradient px-5 py-4 text-white">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent/40 bg-accent/65 px-5 py-4 text-accent-foreground shadow-sm">
                     <div>
-                      <p className="font-display text-lg font-semibold">
+                      <p className="font-display text-lg font-bold">
                         {dateTypeEmoji(date.date_type)} {date.title}
                       </p>
-                      <p className="text-xs opacity-90">{formatDateLong(occurrence)}</p>
+                      <p className="text-xs opacity-80">{formatDateLong(occurrence)}</p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="rounded-full bg-white/25 px-3 py-1 text-xs font-bold">
+                      <span className="rounded-full bg-card/75 px-3 py-1 text-xs font-bold">
                         {countdownLabel(days)}
                       </span>
                       <Button asChild size="sm" variant="secondary">
@@ -108,7 +108,7 @@ function Painel() {
         ) : null}
 
         <section aria-labelledby="proximas">
-          <h2 id="proximas" className="mb-3 font-display text-xl">
+          <h2 id="proximas" className="mb-3 font-display text-xl font-bold">
             Próximas datas
           </h2>
           {loading ? (
@@ -119,7 +119,7 @@ function Painel() {
             </div>
           ) : upcoming.length === 0 ? (
             <EmptyState
-              icon={CalendarHeart}
+              icon={CalendarDays}
               title="Nenhuma data cadastrada ainda"
               description="Adicione as pessoas queridas e as datas que você não quer esquecer."
               action={
@@ -134,7 +134,7 @@ function Painel() {
                 const person = people.data?.find((p) => p.id === date.person_id);
                 return (
                   <li key={date.id}>
-                    <Card>
+                    <Card className="border-border/80 shadow-sm">
                       <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
                         <div className="flex items-center gap-3">
                           <span aria-hidden className="text-2xl">
@@ -148,7 +148,7 @@ function Painel() {
                             </p>
                           </div>
                         </div>
-                        <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">
+                          <span className="rounded-lg bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">
                           {countdownLabel(days)}
                         </span>
                       </CardContent>

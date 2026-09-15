@@ -1,9 +1,9 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import {
   Bell,
-  CalendarHeart,
+  Bookmark,
+  CalendarDays,
   Crown,
-  Heart,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -19,7 +19,7 @@ import type { ReactNode } from "react";
 const NAV = [
   { to: "/painel", label: "Painel", icon: LayoutDashboard, mobile: true },
   { to: "/pessoas", label: "Pessoas", icon: Users, mobile: true },
-  { to: "/datas", label: "Datas", icon: CalendarHeart, mobile: true },
+  { to: "/datas", label: "Datas", icon: CalendarDays, mobile: true },
   { to: "/mensagens", label: "Mensagens", icon: Sparkles, mobile: true },
   { to: "/cartoes", label: "Cartões", icon: Mail, mobile: false },
   { to: "/notificacoes", label: "Lembretes", icon: Bell, mobile: false },
@@ -59,20 +59,20 @@ export function AppShell({
 
       <div className="mx-auto flex w-full max-w-7xl">
         {/* Sidebar desktop */}
-        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border/60 bg-card/70 px-4 py-6 backdrop-blur md:flex">
-          <Link to="/painel" className="mb-8 flex items-center gap-2 px-2">
-            <span className="flex size-9 items-center justify-center rounded-2xl bg-brand-gradient text-white">
-              <Heart className="size-5" aria-hidden />
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border/70 bg-card/80 px-4 py-6 backdrop-blur-xl md:flex">
+          <Link to="/painel" className="mb-9 flex items-center gap-2 px-2">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-sm shadow-primary/25">
+              <Bookmark className="size-4.5" aria-hidden />
             </span>
-            <span className="font-display text-xl font-semibold">Lembre-me</span>
+            <span className="font-display text-lg font-bold tracking-tight">Lembre-me</span>
           </Link>
           <nav aria-label="Navegação principal" className="flex flex-1 flex-col gap-1">
             {NAV.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground"
-                activeProps={{ className: "bg-secondary text-secondary-foreground" }}
+                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary/75 hover:text-foreground"
+                activeProps={{ className: "bg-secondary text-secondary-foreground shadow-sm" }}
               >
                 <item.icon className="size-4.5" aria-hidden />
                 {item.label}
@@ -89,10 +89,10 @@ export function AppShell({
         </aside>
 
         <div className="min-w-0 flex-1 pb-24 md:pb-8">
-          <header className="sticky top-0 z-20 border-b border-border/60 bg-background/80 px-4 py-4 backdrop-blur md:px-8">
+          <header className="sticky top-0 z-20 border-b border-border/70 bg-background/85 px-4 py-4 backdrop-blur-xl md:px-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <h1 className="truncate font-display text-2xl font-semibold">{title}</h1>
+                <h1 className="truncate font-display text-2xl font-bold">{title}</h1>
                 {subtitle ? (
                   <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
                 ) : null}
@@ -101,7 +101,7 @@ export function AppShell({
                 <Link
                   to="/notificacoes"
                   aria-label="Lembretes"
-                  className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-foreground md:hidden"
+                  className="flex size-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:border-primary/30 hover:text-primary md:hidden"
                 >
                   <Bell className="size-5" aria-hidden />
                 </Link>
@@ -119,7 +119,7 @@ export function AppShell({
       {/* Navegação inferior mobile */}
       <nav
         aria-label="Navegação principal"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-card/95 backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-card/95 shadow-lg shadow-primary/5 backdrop-blur-xl md:hidden"
       >
         <ul className="flex items-stretch justify-around">
           {NAV.filter((n) => n.mobile).map((item) => (
@@ -127,9 +127,9 @@ export function AppShell({
               <Link
                 to={item.to}
                 className={cn(
-                  "flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-muted-foreground transition-colors",
+                  "mx-1 my-1 flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-semibold text-muted-foreground transition-colors",
                 )}
-                activeProps={{ className: "text-primary" }}
+                activeProps={{ className: "bg-secondary text-primary" }}
               >
                 <item.icon className="size-5" aria-hidden />
                 {item.label}
@@ -154,8 +154,8 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card/60 px-6 py-14 text-center">
-      <span className="mb-4 flex size-14 items-center justify-center rounded-full bg-brand-gradient text-white">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/70 px-6 py-14 text-center shadow-sm">
+      <span className="mb-4 flex size-12 items-center justify-center rounded-xl bg-secondary text-primary">
         <Icon className="size-7" aria-hidden />
       </span>
       <h2 className="font-display text-xl font-semibold">{title}</h2>

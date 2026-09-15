@@ -86,11 +86,11 @@ export function ageOrYears(iso: string, occurrence: Date) {
 }
 
 export const CARD_THEMES = [
-  { value: "lilas", label: "Lilás", className: "bg-gradient-to-br from-purple-300 to-fuchsia-400" },
-  { value: "rosa", label: "Rosa", className: "bg-gradient-to-br from-pink-200 to-rose-400" },
-  { value: "pessego", label: "Pêssego", className: "bg-gradient-to-br from-orange-200 to-rose-300" },
+  { value: "lilas", label: "Violeta", className: "bg-gradient-to-br from-indigo-700 to-violet-600" },
+  { value: "rosa", label: "Rosa", className: "bg-gradient-to-br from-rose-400 to-pink-500" },
+  { value: "pessego", label: "Âmbar", className: "bg-gradient-to-br from-amber-400 to-orange-500" },
   { value: "aurora", label: "Aurora", className: "bg-brand-gradient" },
-  { value: "noite", label: "Noite", className: "bg-gradient-to-br from-indigo-500 to-purple-700" },
+  { value: "noite", label: "Noite", className: "bg-gradient-to-br from-slate-800 to-indigo-950" },
 ] as const;
 
 export function cardThemeClass(value: string | null | undefined) {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { Heart, Loader2 } from "lucide-react";
+import { Bookmark, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -107,13 +107,13 @@ function AuthPage() {
     <div className="flex min-h-screen items-center justify-center bg-brand-soft px-5 py-12">
       <div className="w-full max-w-md">
         <Link to="/" className="mb-8 flex items-center justify-center gap-2">
-          <span className="flex size-10 items-center justify-center rounded-2xl bg-brand-gradient text-white">
-            <Heart className="size-5" aria-hidden />
+          <span className="flex size-10 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-sm shadow-primary/25">
+            <Bookmark className="size-5" aria-hidden />
           </span>
-          <span className="font-display text-xl font-semibold">Lembre-me</span>
+          <span className="font-display text-lg font-bold tracking-tight">Lembre-me</span>
         </Link>
 
-        <div className="rounded-3xl border border-border bg-card p-6 shadow-xl md:p-8">
+        <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-xl shadow-primary/10 md:p-8">
           {checkEmail ? (
             <div className="text-center">
               <h1 className="font-display text-2xl font-semibold">Confirme seu e-mail</h1>

@@ -45,7 +45,7 @@ function Notificacoes() {
             const person = people.data?.find((p) => p.id === d.person_id);
             return (
               <li key={d.id}>
-                <Card>
+                <Card className="border-border/80 shadow-sm">
                   <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
                     <div className="flex items-center gap-3">
                       <span aria-hidden className="text-2xl">
@@ -60,7 +60,7 @@ function Notificacoes() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">
+                      <span className="rounded-lg bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
                         {countdownLabel(days)}
                       </span>
                       <Button asChild size="sm" className="bg-brand-gradient text-white hover:opacity-90">

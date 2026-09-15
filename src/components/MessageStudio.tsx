@@ -56,6 +56,7 @@ export function MessageStudio({
         data: {
           personName: person.nickname || person.name,
           relationship: person.relationship,
+          pronouns: person.pronouns,
           occasion: finalOccasion,
           tone,
           details,

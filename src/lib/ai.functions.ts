@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export type GenerateInput = {
   personName: string;
   relationship?: string | null;
+  pronouns?: string | null;
   occasion: string;
   tone: string;
   details?: string | null;
@@ -36,8 +37,9 @@ export const generateMessage = createServerFn({ method: "POST" })
     }.
 Ocasião: ${data.occasion}.
 Tom desejado: ${data.tone}.
+${data.pronouns ? `Pronomes desta pessoa: ${data.pronouns}.` : ""}
 ${data.details ? `Detalhes pessoais para usar com sutileza: ${data.details}.` : ""}
-Regras: seja natural e humano, ${sizeHint}, sem hashtags, sem emojis em excesso (no máximo 2), sem aspas em volta do texto. Responda apenas com a mensagem final.`;
+Regras: seja natural e humano, ${sizeHint}, sem hashtags, sem emojis em excesso (no máximo 2), sem aspas em volta do texto. Quando houver pronomes preenchidos, utilize exclusivamente essa informação. Nunca deduza gênero ou pronomes pelo nome, apelido ou relação; se não houver pronomes informados, escreva de forma neutra. Responda apenas com a mensagem final.`;
 
     try {
       const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {

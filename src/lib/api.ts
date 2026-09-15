@@ -6,6 +6,7 @@ export type Person = {
   name: string;
   nickname: string | null;
   relationship: string | null;
+  pronouns: string | null;
   phone: string | null;
   email: string | null;
   photo_url: string | null;

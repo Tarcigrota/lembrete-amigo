@@ -231,6 +231,7 @@ export type Database = {
           phone: string | null
           photo_url: string | null
           preferred_tone: string | null
+          pronouns: string | null
           relationship: string | null
           updated_at: string
           user_id: string
@@ -249,6 +250,7 @@ export type Database = {
           phone?: string | null
           photo_url?: string | null
           preferred_tone?: string | null
+          pronouns?: string | null
           relationship?: string | null
           updated_at?: string
           user_id: string
@@ -267,6 +269,7 @@ export type Database = {
           phone?: string | null
           photo_url?: string | null
           preferred_tone?: string | null
+          pronouns?: string | null
           relationship?: string | null
           updated_at?: string
           user_id?: string

@@ -18,9 +18,9 @@ import { Route as AuthenticatedMensagensRouteImport } from './routes/_authentica
 import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authenticated/notificacoes'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
-import { Route as AuthenticatedPessoasRouteImport } from './routes/_authenticated/pessoas'
 import { Route as AuthenticatedPremiumRouteImport } from './routes/_authenticated/premium'
 import { Route as CartaoSlugRouteImport } from './routes/cartao.$slug'
+import { Route as AuthenticatedPessoasIndexRouteImport } from './routes/_authenticated/pessoas.index'
 import { Route as AuthenticatedPessoasIdRouteImport } from './routes/_authenticated/pessoas.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -68,11 +68,6 @@ const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedPessoasRoute = AuthenticatedPessoasRouteImport.update({
-  id: '/pessoas',
-  path: '/pessoas',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedPremiumRoute = AuthenticatedPremiumRouteImport.update({
   id: '/premium',
   path: '/premium',
@@ -83,10 +78,16 @@ const CartaoSlugRoute = CartaoSlugRouteImport.update({
   path: '/cartao/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedPessoasIndexRoute =
+  AuthenticatedPessoasIndexRouteImport.update({
+    id: '/pessoas/',
+    path: '/pessoas/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPessoasIdRoute = AuthenticatedPessoasIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => AuthenticatedPessoasRoute,
+  id: '/pessoas/$id',
+  path: '/pessoas/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -98,10 +99,10 @@ export interface FileRoutesByFullPath {
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/perfil': typeof AuthenticatedPerfilRoute
-  '/pessoas': typeof AuthenticatedPessoasRouteWithChildren
   '/premium': typeof AuthenticatedPremiumRoute
   '/cartao/$slug': typeof CartaoSlugRoute
   '/pessoas/$id': typeof AuthenticatedPessoasIdRoute
+  '/pessoas/': typeof AuthenticatedPessoasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -112,10 +113,10 @@ export interface FileRoutesByTo {
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/perfil': typeof AuthenticatedPerfilRoute
-  '/pessoas': typeof AuthenticatedPessoasRouteWithChildren
   '/premium': typeof AuthenticatedPremiumRoute
   '/cartao/$slug': typeof CartaoSlugRoute
   '/pessoas/$id': typeof AuthenticatedPessoasIdRoute
+  '/pessoas': typeof AuthenticatedPessoasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -128,10 +129,10 @@ export interface FileRoutesById {
   '/_authenticated/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
-  '/_authenticated/pessoas': typeof AuthenticatedPessoasRouteWithChildren
   '/_authenticated/premium': typeof AuthenticatedPremiumRoute
   '/cartao/$slug': typeof CartaoSlugRoute
   '/_authenticated/pessoas/$id': typeof AuthenticatedPessoasIdRoute
+  '/_authenticated/pessoas/': typeof AuthenticatedPessoasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -144,10 +145,10 @@ export interface FileRouteTypes {
     | '/notificacoes'
     | '/painel'
     | '/perfil'
-    | '/pessoas'
     | '/premium'
     | '/cartao/$slug'
     | '/pessoas/$id'
+    | '/pessoas/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -158,10 +159,10 @@ export interface FileRouteTypes {
     | '/notificacoes'
     | '/painel'
     | '/perfil'
-    | '/pessoas'
     | '/premium'
     | '/cartao/$slug'
     | '/pessoas/$id'
+    | '/pessoas'
   id:
     | '__root__'
     | '/'
@@ -173,10 +174,10 @@ export interface FileRouteTypes {
     | '/_authenticated/notificacoes'
     | '/_authenticated/painel'
     | '/_authenticated/perfil'
-    | '/_authenticated/pessoas'
     | '/_authenticated/premium'
     | '/cartao/$slug'
     | '/_authenticated/pessoas/$id'
+    | '/_authenticated/pessoas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -251,13 +252,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPerfilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/pessoas': {
-      id: '/_authenticated/pessoas'
-      path: '/pessoas'
-      fullPath: '/pessoas'
-      preLoaderRoute: typeof AuthenticatedPessoasRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/premium': {
       id: '/_authenticated/premium'
       path: '/premium'
@@ -272,26 +266,22 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CartaoSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/pessoas/': {
+      id: '/_authenticated/pessoas/'
+      path: '/pessoas'
+      fullPath: '/pessoas/'
+      preLoaderRoute: typeof AuthenticatedPessoasIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/pessoas/$id': {
       id: '/_authenticated/pessoas/$id'
-      path: '/$id'
+      path: '/pessoas/$id'
       fullPath: '/pessoas/$id'
       preLoaderRoute: typeof AuthenticatedPessoasIdRouteImport
-      parentRoute: typeof AuthenticatedPessoasRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
-
-interface AuthenticatedPessoasRouteChildren {
-  AuthenticatedPessoasIdRoute: typeof AuthenticatedPessoasIdRoute
-}
-
-const AuthenticatedPessoasRouteChildren: AuthenticatedPessoasRouteChildren = {
-  AuthenticatedPessoasIdRoute: AuthenticatedPessoasIdRoute,
-}
-
-const AuthenticatedPessoasRouteWithChildren =
-  AuthenticatedPessoasRoute._addFileChildren(AuthenticatedPessoasRouteChildren)
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedCartoesRoute: typeof AuthenticatedCartoesRoute
@@ -300,8 +290,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNotificacoesRoute: typeof AuthenticatedNotificacoesRoute
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
-  AuthenticatedPessoasRoute: typeof AuthenticatedPessoasRouteWithChildren
   AuthenticatedPremiumRoute: typeof AuthenticatedPremiumRoute
+  AuthenticatedPessoasIdRoute: typeof AuthenticatedPessoasIdRoute
+  AuthenticatedPessoasIndexRoute: typeof AuthenticatedPessoasIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -311,8 +302,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedNotificacoesRoute: AuthenticatedNotificacoesRoute,
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
-  AuthenticatedPessoasRoute: AuthenticatedPessoasRouteWithChildren,
   AuthenticatedPremiumRoute: AuthenticatedPremiumRoute,
+  AuthenticatedPessoasIdRoute: AuthenticatedPessoasIdRoute,
+  AuthenticatedPessoasIndexRoute: AuthenticatedPessoasIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

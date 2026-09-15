@@ -23,7 +23,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-export const Route = createFileRoute("/_authenticated/pessoas")({
+export const Route = createFileRoute("/_authenticated/pessoas/")({
   component: Pessoas,
 });
 

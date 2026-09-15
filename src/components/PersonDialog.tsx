@@ -23,6 +23,7 @@ const empty: Draft = {
   name: "",
   nickname: "",
   relationship: "Amigo(a)",
+  pronouns: "",
   phone: "",
   email: "",
   photo_url: "",
@@ -64,6 +65,7 @@ export function PersonDialog({
         name: draft.name.trim(),
         nickname: draft.nickname || null,
         relationship: draft.relationship || null,
+        pronouns: draft.pronouns?.trim() || null,
         phone: draft.phone || null,
         email: draft.email || null,
         photo_url: draft.photo_url || null,
@@ -144,6 +146,13 @@ export function PersonDialog({
                 ))}
               </select>
             </div>
+          </div>
+          <div className="space-y-1.5">
+            {field("pronouns", "Como devemos nos referir a essa pessoa?", "Ex.: ela/dela, ele/dele, elu/delu...")}
+            <p className="text-xs text-muted-foreground">
+              Usamos essa informação para que o Lembre-me se refira a essa pessoa do jeito certo,
+              nas mensagens e cartões.
+            </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {field("phone", "Telefone", "(11) 90000-0000", "tel")}

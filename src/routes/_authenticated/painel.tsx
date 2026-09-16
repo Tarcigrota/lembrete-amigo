@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Bell, CalendarDays, Plus, Sparkles, Users } from "lucide-react";
+import { QuickReminderDialog } from "@/components/QuickReminderDialog";
 import { api } from "@/lib/api";
 import {
   countdownLabel,
@@ -19,6 +21,7 @@ export const Route = createFileRoute("/_authenticated/painel")({
 });
 
 function Painel() {
+  const [quickOpen, setQuickOpen] = useState(false);
   const people = useQuery({ queryKey: ["people"], queryFn: api.people });
   const dates = useQuery({ queryKey: ["dates"], queryFn: api.dates });
   const messages = useQuery({ queryKey: ["messages"], queryFn: api.messages });
@@ -40,11 +43,12 @@ function Painel() {
       title="Seu painel"
       subtitle="As próximas datas e lembretes de quem importa para você"
       action={
-        <Button asChild className="bg-brand-gradient text-white hover:opacity-90">
-          <Link to="/pessoas">
-            <Plus className="mr-1.5 size-4" aria-hidden />
-            Nova pessoa
-          </Link>
+        <Button
+          className="bg-brand-gradient text-white hover:opacity-90"
+          onClick={() => setQuickOpen(true)}
+        >
+          <Plus className="mr-1.5 size-4" aria-hidden />
+          Lembre-me de uma data
         </Button>
       }
     >

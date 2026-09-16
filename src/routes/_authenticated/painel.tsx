@@ -164,6 +164,12 @@ function Painel() {
           )}
         </section>
       </div>
+
+      <QuickReminderDialog
+        open={quickOpen}
+        onOpenChange={setQuickOpen}
+        people={people.data ?? []}
+      />
     </AppShell>
   );
 }

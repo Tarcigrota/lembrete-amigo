@@ -17,7 +17,7 @@ import { DateDialog } from "@/components/DateDialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/PersonAvatar";
 
 export const Route = createFileRoute("/_authenticated/pessoas/$id")({
   component: PersonDetail,
@@ -106,12 +106,12 @@ function PersonDetail() {
 
         <Card>
           <CardContent className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
-            <Avatar className="size-20">
-              {p.photo_url ? <AvatarImage src={p.photo_url} alt={p.name} /> : null}
-              <AvatarFallback className="bg-secondary text-2xl text-primary">
-                {p.name.slice(0, 2).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+            <PersonAvatar
+              name={p.name}
+              photoUrl={p.photo_url}
+              className="size-20"
+              fallbackClassName="text-2xl"
+            />
             <div className="flex-1">
               <h2 className="font-display text-2xl font-semibold">{p.name}</h2>
               <p className="text-sm text-muted-foreground">

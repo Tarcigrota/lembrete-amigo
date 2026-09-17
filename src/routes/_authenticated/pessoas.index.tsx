@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/PersonAvatar";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -118,14 +118,7 @@ function Pessoas() {
                 <Card className="h-full border-border/80 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-md">
                   <CardContent className="flex h-full flex-col gap-4 p-5">
                     <div className="flex items-center gap-3">
-                      <Avatar className="size-12">
-                        {person.photo_url ? (
-                          <AvatarImage src={person.photo_url} alt={person.name} />
-                        ) : null}
-                        <AvatarFallback className="bg-secondary font-bold text-primary">
-                          {person.name.slice(0, 2).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
+                      <PersonAvatar name={person.name} photoUrl={person.photo_url} />
                       <div className="min-w-0">
                         <p className="truncate font-semibold">{person.name}</p>
                         <p className="truncate text-xs text-muted-foreground">

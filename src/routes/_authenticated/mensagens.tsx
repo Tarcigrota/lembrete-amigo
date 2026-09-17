@@ -31,6 +31,10 @@ function Mensagens() {
   const dates = useQuery({ queryKey: ["dates"], queryFn: api.dates });
   const messages = useQuery({ queryKey: ["messages"], queryFn: api.messages });
 
+  const visibleMessages = (messages.data ?? []).filter((m) =>
+    pessoa ? m.person_id === pessoa : true,
+  );
+
   const toggleFavorite = useMutation({
     mutationFn: async (m: Message) => {
       const { error } = await supabase
@@ -101,13 +105,13 @@ function Mensagens() {
           </h2>
           {messages.isLoading ? (
             <Skeleton className="h-24 rounded-2xl" />
-          ) : (messages.data?.length ?? 0) === 0 ? (
+          ) : visibleMessages.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               Nenhuma mensagem salva ainda. Gere uma acima e clique em salvar.
             </p>
           ) : (
             <ul className="space-y-3">
-              {(messages.data ?? []).map((m) => {
+              {visibleMessages.map((m) => {
                 const person = people.data?.find((p) => p.id === m.person_id);
                 return (
                   <li key={m.id}>

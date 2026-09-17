@@ -111,7 +111,7 @@ function Mensagens() {
             </p>
           ) : (
             <ul className="space-y-3">
-              {(messages.data ?? []).map((m) => {
+              {visibleMessages.map((m) => {
                 const person = people.data?.find((p) => p.id === m.person_id);
                 return (
                   <li key={m.id}>

@@ -105,7 +105,7 @@ function Mensagens() {
           </h2>
           {messages.isLoading ? (
             <Skeleton className="h-24 rounded-2xl" />
-          ) : (messages.data?.length ?? 0) === 0 ? (
+          ) : visibleMessages.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               Nenhuma mensagem salva ainda. Gere uma acima e clique em salvar.
             </p>

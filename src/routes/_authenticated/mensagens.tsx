@@ -31,6 +31,10 @@ function Mensagens() {
   const dates = useQuery({ queryKey: ["dates"], queryFn: api.dates });
   const messages = useQuery({ queryKey: ["messages"], queryFn: api.messages });
 
+  const visibleMessages = (messages.data ?? []).filter((m) =>
+    pessoa ? m.person_id === pessoa : true,
+  );
+
   const toggleFavorite = useMutation({
     mutationFn: async (m: Message) => {
       const { error } = await supabase

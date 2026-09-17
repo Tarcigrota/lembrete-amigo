@@ -41,7 +41,7 @@ export const emptyPersonDraft: PersonDraft = {
   preferred_tone: "carinhoso",
 };
 
-export function personDraftFrom(person?: Partial<PersonDraft> | null): PersonDraft {
+export function personDraftFrom(person?: Record<string, unknown> | null): PersonDraft {
   if (!person) return emptyPersonDraft;
   const merged = { ...emptyPersonDraft };
   for (const key of Object.keys(emptyPersonDraft) as (keyof PersonDraft)[]) {

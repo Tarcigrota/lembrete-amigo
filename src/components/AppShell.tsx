@@ -11,8 +11,9 @@ import {
   User,
   Users,
 } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 

@@ -308,7 +308,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      sync_notifications: { Args: never; Returns: number }
     }
     Enums: {
       [_ in never]: never

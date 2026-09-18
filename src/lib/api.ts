@@ -91,6 +91,28 @@ export const api = {
     ),
   notifications: () =>
     unwrap<NotificationRow[]>(
-      supabase.from("notifications").select("*").order("remind_at") as never,
+      supabase
+        .from("notifications")
+        .select("*")
+        .order("remind_at", { ascending: false }) as never,
     ),
+  syncNotifications: async () => {
+    const { data, error } = await supabase.rpc("sync_notifications");
+    if (error) throw new Error(error.message);
+    return (data ?? 0) as number;
+  },
+  markNotificationRead: async (id: string, isRead = true) => {
+    const { error } = await supabase
+      .from("notifications")
+      .update({ is_read: isRead })
+      .eq("id", id);
+    if (error) throw new Error(error.message);
+  },
+  markAllNotificationsRead: async () => {
+    const { error } = await supabase
+      .from("notifications")
+      .update({ is_read: true })
+      .eq("is_read", false);
+    if (error) throw new Error(error.message);
+  },
 };

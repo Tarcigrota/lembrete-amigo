@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, CalendarDays, Plus, Sparkles, Users } from "lucide-react";
 import { QuickReminderDialog } from "@/components/QuickReminderDialog";
 import { api } from "@/lib/api";
@@ -22,9 +22,22 @@ export const Route = createFileRoute("/_authenticated/painel")({
 
 function Painel() {
   const [quickOpen, setQuickOpen] = useState(false);
+  const queryClient = useQueryClient();
   const people = useQuery({ queryKey: ["people"], queryFn: api.people });
   const dates = useQuery({ queryKey: ["dates"], queryFn: api.dates });
   const messages = useQuery({ queryKey: ["messages"], queryFn: api.messages });
+
+  const sync = useMutation({
+    mutationFn: api.syncNotifications,
+    onSuccess: (count) => {
+      if (count > 0) queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
+
+  useEffect(() => {
+    sync.mutate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const loading = people.isLoading || dates.isLoading;
 

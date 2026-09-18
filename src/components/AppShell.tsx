@@ -11,8 +11,9 @@ import {
   User,
   Users,
 } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
@@ -40,6 +41,8 @@ export function AppShell({
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const notifications = useQuery({ queryKey: ["notifications"], queryFn: api.notifications });
+  const unread = (notifications.data ?? []).filter((n) => !n.is_read).length;
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -76,6 +79,11 @@ export function AppShell({
               >
                 <item.icon className="size-4.5" aria-hidden />
                 {item.label}
+                {item.to === "/notificacoes" && unread > 0 ? (
+                  <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
+                    {unread}
+                  </span>
+                ) : null}
               </Link>
             ))}
           </nav>
@@ -100,10 +108,15 @@ export function AppShell({
               <div className="flex items-center gap-2">
                 <Link
                   to="/notificacoes"
-                  aria-label="Lembretes"
-                  className="flex size-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:border-primary/30 hover:text-primary md:hidden"
+                  aria-label={unread > 0 ? `Lembretes (${unread} não lidos)` : "Lembretes"}
+                  className="relative flex size-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:border-primary/30 hover:text-primary md:hidden"
                 >
                   <Bell className="size-5" aria-hidden />
+                  {unread > 0 ? (
+                    <span className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                      {unread}
+                    </span>
+                  ) : null}
                 </Link>
                 {action}
               </div>

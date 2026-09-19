@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { getSharedCard } from "@/lib/cards.functions";
 import { cardThemeClass } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,15 +27,7 @@ function SharedCard() {
 
   const card = useQuery({
     queryKey: ["shared-card", slug],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("cards")
-        .select("title, message, theme")
-        .eq("share_slug", slug)
-        .maybeSingle();
-      if (error) throw new Error(error.message);
-      return data;
-    },
+    queryFn: () => getSharedCard({ data: { slug } }),
   });
 
   return (

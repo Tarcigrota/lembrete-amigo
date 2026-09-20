@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { ImportantDate, Person } from "@/lib/api";
 import { DATE_TYPES } from "@/lib/dates";
+import { PersonDialog } from "@/components/PersonDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -53,11 +54,17 @@ export function DateDialog({
 }) {
   const [draft, setDraft] = useState<Draft>(empty);
   const [error, setError] = useState<string | null>(null);
+  const [personOpen, setPersonOpen] = useState(false);
+  const [createdPerson, setCreatedPerson] = useState<Person | null>(null);
   const queryClient = useQueryClient();
+  const availablePeople = createdPerson && !people.some((person) => person.id === createdPerson.id)
+    ? [...people, createdPerson]
+    : people;
 
   useEffect(() => {
     if (!open) return;
     setError(null);
+    setCreatedPerson(null);
     if (date) {
       setDraft({
         person_id: date.person_id ?? "",
@@ -80,7 +87,7 @@ export function DateDialog({
       if (!userId) throw new Error("Sessão expirada. Entre novamente.");
       const payload = {
         user_id: userId,
-        person_id: draft.person_id || null,
+        person_id: draft.person_id,
         title: draft.title.trim(),
         date_type: draft.date_type,
         event_date: draft.event_date,
@@ -116,21 +123,27 @@ export function DateDialog({
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!draft.person_id) return setError("Escolha uma pessoa ou cadastre uma nova.");
             if (!draft.title.trim()) return setError("Dê um nome para essa data.");
             if (!draft.event_date) return setError("Escolha a data.");
             save.mutate();
           }}
         >
           <div className="space-y-1.5">
-            <Label htmlFor="d-person">Pessoa</Label>
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor="d-person">Para quem? *</Label>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setPersonOpen(true)}>
+                Adicionar nova pessoa
+              </Button>
+            </div>
             <select
               id="d-person"
               className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               value={draft.person_id}
               onChange={(e) => setDraft((d) => ({ ...d, person_id: e.target.value }))}
             >
-              <option value="">Sem pessoa específica</option>
-              {people.map((p) => (
+              <option value="" disabled>Selecione uma pessoa</option>
+              {availablePeople.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
@@ -226,6 +239,14 @@ export function DateDialog({
             </Button>
           </DialogFooter>
         </form>
+        <PersonDialog
+          open={personOpen}
+          onOpenChange={setPersonOpen}
+          onSaved={(person) => {
+            setCreatedPerson(person);
+            setDraft((current) => ({ ...current, person_id: person.id }));
+          }}
+        />
       </DialogContent>
     </Dialog>
   );

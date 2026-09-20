@@ -37,7 +37,7 @@ export function FrameArtwork({ frameId, compact = false }: FrameArtworkProps) {
 
   if (frame === "minimal") {
     return (
-      <svg {...sharedProps}>
+      <svg {...sharedProps} preserveAspectRatio="none">
         <rect x="17" y="17" width="366" height="206" rx="18" stroke="currentColor" strokeWidth="2" />
         <rect x="25" y="25" width="350" height="190" rx="13" stroke="currentColor" strokeWidth="1" opacity=".55" />
         <path d="M17 66V35Q17 17 35 17h31M334 17h31q18 0 18 18v31M383 174v31q0 18-18 18h-31M66 223H35q-18 0-18-18v-31" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
@@ -95,6 +95,7 @@ export function CardPreview({
   messageClassName,
 }: CardPreviewProps) {
   const hasCustomColor = isValidCardColor(customColor);
+  const normalizedFrame = normalizeCardFrame(frameId);
   const style: CSSProperties | undefined = hasCustomColor
     ? { backgroundColor: customColor }
     : undefined;
@@ -103,12 +104,13 @@ export function CardPreview({
     <div
       className={cn(
         "relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 text-white shadow-lg",
+        normalizedFrame === "minimal" && "px-10 py-10",
         !hasCustomColor && cardThemeClass(theme),
         className,
       )}
       style={style}
     >
-      <FrameArtwork frameId={frameId} />
+      <FrameArtwork frameId={normalizedFrame} />
       <div className="relative z-10">
         <p className={cn("font-display text-xl font-semibold", titleClassName)}>
           {title || "Título do cartão"}

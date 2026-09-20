@@ -24,10 +24,12 @@ export function PersonDialog({
   open,
   onOpenChange,
   person,
+  onSaved,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   person?: Person | null;
+  onSaved?: (person: Person) => void;
 }) {
   const [draft, setDraft] = useState<PersonDraft>(emptyPersonDraft);
   const [error, setError] = useState<string | null>(null);
@@ -47,16 +49,24 @@ export function PersonDialog({
       if (!userId) throw new Error("Sessão expirada. Entre novamente.");
       const payload = personPayload(draft, userId);
       if (person?.id) {
-        const { error } = await supabase.from("people").update(payload).eq("id", person.id);
+        const { data, error } = await supabase
+          .from("people")
+          .update(payload)
+          .eq("id", person.id)
+          .select("*")
+          .single();
         if (error) throw new Error(error.message);
+        return data as Person;
       } else {
-        const { error } = await supabase.from("people").insert(payload);
+        const { data, error } = await supabase.from("people").insert(payload).select("*").single();
         if (error) throw new Error(error.message);
+        return data as Person;
       }
     },
-    onSuccess: () => {
+    onSuccess: (savedPerson) => {
       queryClient.invalidateQueries();
       toast.success(person ? "Pessoa atualizada!" : "Pessoa adicionada!");
+      onSaved?.(savedPerson);
       onOpenChange(false);
     },
     onError: (e: Error) => setError(e.message),

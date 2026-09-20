@@ -22,6 +22,13 @@
       "when": 1789862448075,
       "tag": "0002_restrict_security_definer_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1789868688188,
+      "tag": "0003_add_card_customization",
+      "breakpoints": true
     }
   ]
 }

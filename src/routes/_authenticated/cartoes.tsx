@@ -5,12 +5,11 @@ import { Mail, Pencil, Plus, Share2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api, type CardRow } from "@/lib/api";
 import { supabase } from "@/integrations/supabase/client";
-import { cardThemeClass } from "@/lib/dates";
 import { AppShell, EmptyState } from "@/components/AppShell";
+import { CardPreview } from "@/components/CardPreview";
 import { CardDialog } from "@/components/CardDialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/cartoes")({
   component: Cartoes,
@@ -93,18 +92,16 @@ function Cartoes() {
             const person = people.data?.find((p) => p.id === card.person_id);
             return (
               <li key={card.id} className="space-y-2">
-                <div
-                  className={cn(
-                    "flex min-h-52 flex-col justify-between rounded-2xl p-6 text-white shadow-lg",
-                    cardThemeClass(card.theme),
-                  )}
-                >
-                  <p className="font-display text-xl font-semibold">{card.title}</p>
-                  <p className="mt-3 line-clamp-5 text-sm whitespace-pre-line opacity-95">
-                    {card.message}
-                  </p>
-                  {person ? <p className="mt-4 text-xs opacity-90">Para {person.name}</p> : null}
-                </div>
+                <CardPreview
+                  title={card.title}
+                  message={card.message}
+                  theme={card.theme}
+                  customColor={card.custom_color}
+                  frameId={card.frame_id}
+                  className="min-h-52"
+                  messageClassName="line-clamp-5"
+                  footer={person ? <p className="text-xs opacity-90">Para {person.name}</p> : null}
+                />
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="secondary" onClick={() => share(card)}>
                     <Share2 className="mr-1.5 size-4" aria-hidden />

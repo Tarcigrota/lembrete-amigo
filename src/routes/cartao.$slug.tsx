@@ -2,10 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
 import { getSharedCard } from "@/lib/cards.functions";
-import { cardThemeClass } from "@/lib/dates";
+import { CardPreview } from "@/components/CardPreview";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/cartao/$slug")({
   ssr: false,
@@ -46,16 +45,17 @@ function SharedCard() {
         </div>
       ) : (
         <>
-          <article
-            className={cn(
-              "w-full max-w-md rounded-3xl border border-white/15 p-8 text-white shadow-2xl",
-              cardThemeClass(card.data.theme),
-            )}
-          >
-            <h1 className="font-display text-3xl font-semibold">{card.data.title}</h1>
-            <p className="mt-5 text-base leading-relaxed whitespace-pre-line">
-              {card.data.message}
-            </p>
+          <article className="w-full max-w-md">
+            <CardPreview
+              title={card.data.title}
+              message={card.data.message}
+              theme={card.data.theme}
+              customColor={card.data.custom_color}
+              frameId={card.data.frame_id}
+              className="min-h-72 rounded-3xl border border-white/15 p-8 shadow-2xl"
+              titleClassName="text-3xl"
+              messageClassName="mt-5 text-base leading-relaxed"
+            />
           </article>
           <Link
             to="/"

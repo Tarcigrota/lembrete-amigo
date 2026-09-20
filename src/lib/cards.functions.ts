@@ -11,7 +11,7 @@ export const getSharedCard = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: card, error } = await supabaseAdmin
       .from("cards")
-      .select("title, message, theme")
+      .select("title, message, theme, custom_color, frame_id, template_id")
       .eq("share_slug", data.slug)
       .maybeSingle();
 

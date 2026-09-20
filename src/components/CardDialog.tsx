@@ -3,7 +3,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { CardRow, Person } from "@/lib/api";
-import { CARD_THEMES, cardThemeClass } from "@/lib/dates";
+import { CARD_FRAMES, CARD_TEMPLATES, normalizeCardFrame } from "@/lib/card-design";
+import { CARD_THEMES } from "@/lib/dates";
+import { CardPreview } from "@/components/CardPreview";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,6 +39,9 @@ export function CardDialog({
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [theme, setTheme] = useState("lilas");
+  const [customColor, setCustomColor] = useState<string | null>(null);
+  const [frameId, setFrameId] = useState("none");
+  const [templateId, setTemplateId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
@@ -47,6 +52,9 @@ export function CardDialog({
     setTitle(card?.title ?? "Feliz aniversário!");
     setMessage(card?.message ?? initialMessage ?? "");
     setTheme(card?.theme ?? "lilas");
+    setCustomColor(card?.custom_color ?? null);
+    setFrameId(normalizeCardFrame(card?.frame_id));
+    setTemplateId(card?.template_id ?? null);
   }, [open, card, initialMessage, initialPersonId]);
 
   const save = useMutation({
@@ -60,6 +68,9 @@ export function CardDialog({
         title: title.trim(),
         message: message.trim(),
         theme,
+        custom_color: customColor,
+        frame_id: frameId === "none" ? null : frameId,
+        template_id: templateId,
       };
       if (card?.id) {
         const { error } = await supabase.from("cards").update(payload).eq("id", card.id);
@@ -94,6 +105,34 @@ export function CardDialog({
             save.mutate();
           }}
         >
+          {!card ? (
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-semibold">Comece com um modelo</legend>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {CARD_TEMPLATES.map((template) => (
+                  <Button
+                    key={template.id}
+                    type="button"
+                    variant={templateId === template.id ? "secondary" : "outline"}
+                    aria-pressed={templateId === template.id}
+                    className="h-auto min-h-16 justify-start whitespace-normal px-3 py-2 text-left"
+                    onClick={() => {
+                      setTemplateId(template.id);
+                      setTitle(template.title);
+                      setMessage(template.message);
+                      setTheme(template.theme);
+                      setCustomColor(null);
+                      setFrameId(template.frameId);
+                    }}
+                  >
+                    <span aria-hidden className="text-base">{template.emoji}</span>
+                    <span className="text-xs leading-tight">{template.category}</span>
+                  </Button>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
+
           <div className="space-y-1.5">
             <Label htmlFor="c-person">Para quem</Label>
             <select
@@ -130,35 +169,75 @@ export function CardDialog({
             <legend className="text-sm font-semibold">Tema visual</legend>
             <div className="flex flex-wrap gap-2 rounded-xl border border-border/70 bg-muted/35 p-2">
               {CARD_THEMES.map((t) => (
-                <button
+                <Button
                   key={t.value}
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   aria-pressed={theme === t.value}
-                  onClick={() => setTheme(t.value)}
+                  onClick={() => {
+                    setTheme(t.value);
+                    setCustomColor(null);
+                  }}
                   className={cn(
-                    "size-11 rounded-xl ring-offset-2 transition",
+                    "size-11 rounded-xl ring-offset-2 transition hover:opacity-90",
                     t.className,
-                    theme === t.value && "ring-2 ring-primary",
+                    theme === t.value && !customColor && "ring-2 ring-primary",
                   )}
                   title={t.label}
                 >
                   <span className="sr-only">{t.label}</span>
-                </button>
+                </Button>
+              ))}
+              <label
+                className={cn(
+                  "relative flex h-11 min-w-36 cursor-pointer items-center gap-2 rounded-xl border border-input bg-background px-3 text-xs font-semibold transition hover:bg-accent",
+                  customColor && "ring-2 ring-primary ring-offset-2",
+                )}
+              >
+                <span
+                  aria-hidden
+                  className="size-6 shrink-0 rounded-full border border-border shadow-sm"
+                  style={{ backgroundColor: customColor ?? "#8b5cf6" }}
+                />
+                Escolher uma cor
+                <Input
+                  type="color"
+                  aria-label="Escolher uma cor personalizada"
+                  value={customColor ?? "#8b5cf6"}
+                  onChange={(event) => setCustomColor(event.target.value)}
+                  className="absolute inset-0 size-full cursor-pointer opacity-0"
+                />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-semibold">Moldura</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+              {CARD_FRAMES.map((frame) => (
+                <Button
+                  key={frame.value}
+                  type="button"
+                  variant={frameId === frame.value ? "secondary" : "outline"}
+                  aria-pressed={frameId === frame.value}
+                  className="h-12 whitespace-normal px-2 text-xs"
+                  onClick={() => setFrameId(frame.value)}
+                >
+                  {frame.label}
+                </Button>
               ))}
             </div>
           </fieldset>
 
-          <div
-            className={cn(
-              "rounded-2xl p-6 text-center text-white shadow-lg shadow-primary/15",
-              cardThemeClass(theme),
-            )}
-          >
-            <p className="font-display text-xl font-semibold">{title || "Título do cartão"}</p>
-            <p className="mt-2 text-sm whitespace-pre-line">
-              {message || "Sua mensagem aparece aqui."}
-            </p>
-          </div>
+          <CardPreview
+            title={title}
+            message={message}
+            theme={theme}
+            customColor={customColor}
+            frameId={frameId}
+            className="min-h-48 text-center shadow-primary/15"
+          />
 
           {error ? (
             <p role="alert" className="text-sm font-semibold text-destructive">

@@ -48,6 +48,9 @@ export type CardRow = {
   title: string;
   message: string;
   theme: string;
+  custom_color: string | null;
+  frame_id: string | null;
+  template_id: string | null;
   share_slug: string;
   created_at: string;
 };

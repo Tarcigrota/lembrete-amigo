@@ -17,10 +17,13 @@ export type Database = {
       cards: {
         Row: {
           created_at: string
+          custom_color: string | null
+          frame_id: string | null
           id: string
           message: string
           person_id: string | null
           share_slug: string
+          template_id: string | null
           theme: string
           title: string
           updated_at: string
@@ -28,10 +31,13 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          custom_color?: string | null
+          frame_id?: string | null
           id?: string
           message: string
           person_id?: string | null
           share_slug?: string
+          template_id?: string | null
           theme?: string
           title: string
           updated_at?: string
@@ -39,10 +45,13 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          custom_color?: string | null
+          frame_id?: string | null
           id?: string
           message?: string
           person_id?: string | null
           share_slug?: string
+          template_id?: string | null
           theme?: string
           title?: string
           updated_at?: string

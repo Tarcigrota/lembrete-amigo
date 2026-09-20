@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { supabase } from "../integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -117,6 +118,33 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    let active = true;
+
+    const redirectAuthenticatedUser = () => {
+      const pathname = router.state.location.pathname;
+      if (pathname === "/" || pathname === "/auth") {
+        router.navigate({ to: "/painel", replace: true });
+      }
+    };
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (active && data.session) redirectAuthenticatedUser();
+    });
+
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (active && session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+        redirectAuthenticatedUser();
+      }
+    });
+
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, [router]);
 
   return (
     <QueryClientProvider client={queryClient}>

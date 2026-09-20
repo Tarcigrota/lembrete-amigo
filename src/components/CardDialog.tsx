@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Flower2, Gift, Heart, PartyPopper, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { CardRow, Person } from "@/lib/api";
@@ -19,6 +20,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+
+const templateIcons = {
+  "birthday-new-cycle": Gift,
+  "friendship-presence": Heart,
+  "celebrate-achievement": PartyPopper,
+  "gratitude-kindness": Flower2,
+  "special-memory": Sparkles,
+};
 
 export function CardDialog({
   open,
@@ -109,8 +118,9 @@ export function CardDialog({
             <fieldset className="space-y-2">
               <legend className="text-sm font-semibold">Comece com um modelo</legend>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {CARD_TEMPLATES.map((template) => (
-                  <Button
+                {CARD_TEMPLATES.map((template) => {
+                  const TemplateIcon = templateIcons[template.id];
+                  return <Button
                     key={template.id}
                     type="button"
                     variant={templateId === template.id ? "secondary" : "outline"}
@@ -125,10 +135,10 @@ export function CardDialog({
                       setFrameId(template.frameId);
                     }}
                   >
-                    <span aria-hidden className="text-base">{template.emoji}</span>
+                    <TemplateIcon aria-hidden className="size-4 shrink-0" />
                     <span className="text-xs leading-tight">{template.category}</span>
                   </Button>
-                ))}
+                })}
               </div>
             </fieldset>
           ) : null}
@@ -205,6 +215,7 @@ export function CardDialog({
                   type="color"
                   aria-label="Escolher uma cor personalizada"
                   value={customColor ?? "#8b5cf6"}
+                  onInput={(event) => setCustomColor(event.currentTarget.value)}
                   onChange={(event) => setCustomColor(event.target.value)}
                   className="absolute inset-0 size-full cursor-pointer opacity-0"
                 />

@@ -12,7 +12,6 @@ export const CARD_TEMPLATES = [
   {
     id: "birthday-new-cycle",
     category: "Aniversário",
-    emoji: "🎂",
     title: "Feliz novo ciclo!",
     message: "Que seu novo ciclo seja cheio de momentos que façam o coração sorrir.",
     theme: "lilas",
@@ -22,7 +21,6 @@ export const CARD_TEMPLATES = [
   {
     id: "friendship-presence",
     category: "Carinho e amizade",
-    emoji: "❤️",
     title: "Que bom ter você por perto",
     message: "Sua presença torna os dias mais leves e as memórias ainda mais especiais.",
     theme: "rosa",
@@ -32,7 +30,6 @@ export const CARD_TEMPLATES = [
   {
     id: "celebrate-achievement",
     category: "Comemoração",
-    emoji: "🎉",
     title: "Um momento para celebrar",
     message: "Que esta conquista abra caminho para muitos outros motivos de alegria.",
     theme: "aurora",
@@ -42,7 +39,6 @@ export const CARD_TEMPLATES = [
   {
     id: "gratitude-kindness",
     category: "Agradecimento",
-    emoji: "🌷",
     title: "Com carinho e gratidão",
     message: "Obrigado por todo cuidado, presença e gentileza que você compartilha.",
     theme: "pessego",
@@ -52,7 +48,6 @@ export const CARD_TEMPLATES = [
   {
     id: "special-memory",
     category: "Datas especiais",
-    emoji: "✨",
     title: "Para guardar no coração",
     message: "Alguns momentos merecem ser lembrados com todo o carinho do mundo.",
     theme: "noite",

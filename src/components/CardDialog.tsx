@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { CardRow, Person } from "@/lib/api";
 import { CARD_FRAMES, CARD_TEMPLATES, normalizeCardFrame } from "@/lib/card-design";
 import { CARD_THEMES } from "@/lib/dates";
-import { CardPreview } from "@/components/CardPreview";
+import { CardPreview, FrameArtwork } from "@/components/CardPreview";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -232,9 +232,16 @@ export function CardDialog({
                   type="button"
                   variant={frameId === frame.value ? "secondary" : "outline"}
                   aria-pressed={frameId === frame.value}
-                  className="h-12 whitespace-normal px-2 text-xs"
+                  className="h-auto min-h-20 flex-col gap-1.5 whitespace-normal px-2 py-2 text-xs"
                   onClick={() => setFrameId(frame.value)}
                 >
+                  <span className="relative block h-10 w-full max-w-20 overflow-hidden rounded-md bg-brand-gradient text-white shadow-sm">
+                    {frame.value === "none" ? (
+                      <span className="absolute inset-2 rounded-sm border border-current opacity-30" />
+                    ) : (
+                      <FrameArtwork frameId={frame.value} compact />
+                    )}
+                  </span>
                   {frame.label}
                 </Button>
               ))}

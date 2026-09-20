@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Flower2, Gift, Heart, PartyPopper, Sparkles } from "lucide-react";
+import { ArrowLeft, Flower2, Gift, Heart, PartyPopper, Pencil, Share2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { CardRow, Person } from "@/lib/api";
 import { CARD_FRAMES, CARD_TEMPLATES, normalizeCardFrame } from "@/lib/card-design";
 import { CARD_THEMES } from "@/lib/dates";
 import { CardPreview, FrameArtwork } from "@/components/CardPreview";
+import { PersonDialog } from "@/components/PersonDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,6 +30,14 @@ const templateIcons = {
   "special-memory": Sparkles,
 };
 
+const frameThumbnailThemes: Record<string, string> = {
+  none: "bg-muted text-muted-foreground",
+  minimal: "bg-gradient-to-br from-slate-700 to-slate-900 text-white",
+  botanical: "bg-gradient-to-br from-emerald-500 to-teal-700 text-white",
+  affectionate: "bg-gradient-to-br from-rose-400 to-pink-600 text-white",
+  festive: "bg-gradient-to-br from-amber-400 to-orange-600 text-white",
+};
+
 export function CardDialog({
   open,
   onOpenChange,
@@ -36,6 +45,8 @@ export function CardDialog({
   card,
   initialMessage,
   initialPersonId,
+  showCreatedPreview = false,
+  onReturnToSource,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
@@ -43,6 +54,8 @@ export function CardDialog({
   card?: CardRow | null;
   initialMessage?: string;
   initialPersonId?: string;
+  showCreatedPreview?: boolean;
+  onReturnToSource?: () => void;
 }) {
   const [personId, setPersonId] = useState("");
   const [title, setTitle] = useState("");
@@ -52,11 +65,19 @@ export function CardDialog({
   const [frameId, setFrameId] = useState("none");
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [personOpen, setPersonOpen] = useState(false);
+  const [createdPerson, setCreatedPerson] = useState<Person | null>(null);
+  const [createdCard, setCreatedCard] = useState<CardRow | null>(null);
   const queryClient = useQueryClient();
+  const availablePeople = createdPerson && !people.some((person) => person.id === createdPerson.id)
+    ? [...people, createdPerson]
+    : people;
 
   useEffect(() => {
     if (!open) return;
     setError(null);
+    setCreatedPerson(null);
+    setCreatedCard(null);
     setPersonId(card?.person_id ?? initialPersonId ?? "");
     setTitle(card?.title ?? "Feliz aniversário!");
     setMessage(card?.message ?? initialMessage ?? "");
@@ -73,7 +94,7 @@ export function CardDialog({
       if (!userId) throw new Error("Sessão expirada.");
       const payload = {
         user_id: userId,
-        person_id: personId || null,
+        person_id: personId,
         title: title.trim(),
         message: message.trim(),
         theme,
@@ -82,20 +103,86 @@ export function CardDialog({
         template_id: templateId,
       };
       if (card?.id) {
-        const { error } = await supabase.from("cards").update(payload).eq("id", card.id);
+        const { data, error } = await supabase
+          .from("cards")
+          .update(payload)
+          .eq("id", card.id)
+          .select("*")
+          .single();
         if (error) throw new Error(error.message);
+        return data as CardRow;
       } else {
-        const { error } = await supabase.from("cards").insert(payload);
+        const { data, error } = await supabase.from("cards").insert(payload).select("*").single();
         if (error) throw new Error(error.message);
+        return data as CardRow;
       }
     },
-    onSuccess: () => {
+    onSuccess: (savedCard) => {
       queryClient.invalidateQueries();
       toast.success(card ? "Cartão atualizado!" : "Cartão criado!");
+      if (!card && showCreatedPreview) {
+        setCreatedCard(savedCard);
+        return;
+      }
       onOpenChange(false);
     },
     onError: (e: Error) => setError(e.message),
   });
+
+  async function shareCreatedCard() {
+    if (!createdCard) return;
+    const url = `${window.location.origin}/cartao/${createdCard.share_slug}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: createdCard.title, url });
+        return;
+      } catch {
+        return;
+      }
+    }
+    await navigator.clipboard.writeText(url);
+    toast.success("Link do cartão copiado!");
+  }
+
+  if (createdCard) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Seu cartão está pronto</DialogTitle>
+            <DialogDescription>Confira o resultado antes de compartilhar.</DialogDescription>
+          </DialogHeader>
+          <CardPreview
+            title={createdCard.title}
+            message={createdCard.message}
+            theme={createdCard.theme}
+            customColor={createdCard.custom_color}
+            frameId={createdCard.frame_id}
+            className="min-h-72"
+            titleClassName="text-2xl"
+            messageClassName="text-base leading-relaxed"
+          />
+          <DialogFooter className="flex-col gap-2 sm:flex-row">
+            <Button type="button" variant="ghost" onClick={() => {
+              onOpenChange(false);
+              onReturnToSource?.();
+            }}>
+              <ArrowLeft className="size-4" aria-hidden />
+              Voltar à mensagem
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => setCreatedCard(null)}>
+              <Pencil className="size-4" aria-hidden />
+              Editar cartão
+            </Button>
+            <Button type="button" onClick={() => void shareCreatedCard()}>
+              <Share2 className="size-4" aria-hidden />
+              Compartilhar cartão
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -109,6 +196,7 @@ export function CardDialog({
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!personId) return setError("Escolha uma pessoa ou cadastre uma nova.");
             if (!title.trim()) return setError("Dê um título ao cartão.");
             if (!message.trim()) return setError("Escreva a mensagem do cartão.");
             save.mutate();
@@ -144,15 +232,20 @@ export function CardDialog({
           ) : null}
 
           <div className="space-y-1.5">
-            <Label htmlFor="c-person">Para quem</Label>
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor="c-person">Para quem? *</Label>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setPersonOpen(true)}>
+                Adicionar nova pessoa
+              </Button>
+            </div>
             <select
               id="c-person"
               className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               value={personId}
               onChange={(e) => setPersonId(e.target.value)}
             >
-              <option value="">Sem pessoa específica</option>
-              {people.map((p) => (
+              <option value="" disabled>Selecione uma pessoa</option>
+              {availablePeople.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
@@ -232,12 +325,18 @@ export function CardDialog({
                   type="button"
                   variant={frameId === frame.value ? "secondary" : "outline"}
                   aria-pressed={frameId === frame.value}
-                  className="h-auto min-h-20 flex-col gap-1.5 whitespace-normal px-2 py-2 text-xs"
+                  className="h-auto min-h-24 flex-col gap-1.5 whitespace-normal px-2 py-2 text-xs"
                   onClick={() => setFrameId(frame.value)}
                 >
-                  <span className="relative block h-10 w-full max-w-20 overflow-hidden rounded-md bg-brand-gradient text-white shadow-sm">
+                  <span className={cn(
+                    "relative block h-14 w-full max-w-24 overflow-hidden rounded-md shadow-sm",
+                    frameThumbnailThemes[frame.value],
+                  )}>
                     {frame.value === "none" ? (
-                      <span className="absolute inset-2 rounded-sm border border-current opacity-30" />
+                      <span className="absolute inset-x-3 top-1/2 space-y-1 -translate-y-1/2">
+                        <span className="mx-auto block h-1 w-8 rounded-full bg-current opacity-65" />
+                        <span className="mx-auto block h-0.5 w-12 rounded-full bg-current opacity-35" />
+                      </span>
                     ) : (
                       <FrameArtwork frameId={frame.value} compact />
                     )}
@@ -272,6 +371,14 @@ export function CardDialog({
             </Button>
           </DialogFooter>
         </form>
+        <PersonDialog
+          open={personOpen}
+          onOpenChange={setPersonOpen}
+          onSaved={(person) => {
+            setCreatedPerson(person);
+            setPersonId(person.id);
+          }}
+        />
       </DialogContent>
     </Dialog>
   );

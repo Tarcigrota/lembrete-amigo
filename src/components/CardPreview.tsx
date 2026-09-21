@@ -24,6 +24,43 @@ export function FrameArtwork({ frameId, compact = false }: FrameArtworkProps) {
   const frame = normalizeCardFrame(frameId);
   if (frame === "none") return null;
 
+  if (compact) {
+    const compactProps = {
+      "aria-hidden": true,
+      viewBox: "0 0 160 80",
+      fill: "none",
+      xmlns: "http://www.w3.org/2000/svg",
+      className: "pointer-events-none absolute inset-0 size-full text-current opacity-90",
+    };
+
+    if (frame === "minimal") {
+      return <svg {...compactProps}>
+        <rect x="8" y="8" width="144" height="64" rx="8" stroke="currentColor" strokeWidth="2" />
+        <rect x="13" y="13" width="134" height="54" rx="6" stroke="currentColor" opacity=".55" />
+        <path d="M8 29V16q0-8 8-8h18M126 8h18q8 0 8 8v13M152 51v13q0 8-8 8h-18M34 72H16q-8 0-8-8V51" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+      </svg>;
+    }
+    if (frame === "botanical") {
+      return <svg {...compactProps}>
+        <path d="M-4 72C22 62 25 30 62-3M164 8c-26 10-29 42-66 75" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        <path d="M10 59C-1 52 1 40 4 35c12 4 15 13 6 24ZM22 43c-4-13 6-20 12-21 6 11 1 20-12 21ZM37 25c1-13 12-17 18-16 3 12-4 19-18 16ZM150 21c11 7 9 19 6 24-12-4-15-13-6-24ZM138 38c4 13-6 20-12 21-6-11-1-20 12-21ZM123 56c-1 13-12 17-18 16-3-12 4-19 18-16Z" fill="currentColor" />
+      </svg>;
+    }
+    if (frame === "affectionate") {
+      return <svg {...compactProps}>
+        <path d="M20 25C4 16 12 1 24 9 33-2 47 10 37 21L22 34 20 25ZM140 55c16 9 8 24-4 16-9 11-23-1-13-12l15-13 2 9Z" stroke="currentColor" strokeWidth="2.5" />
+        <path d="M60 9c2 8 6 12 14 14-8 2-12 6-14 14-2-8-6-12-14-14 8-2 12-6 14-14ZM100 43c2 7 5 10 12 12-7 2-10 5-12 12-2-7-5-10-12-12 7-2 10-5 12-12Z" fill="currentColor" />
+        <circle cx="50" cy="62" r="4" fill="currentColor" /><circle cx="119" cy="18" r="3" fill="currentColor" />
+      </svg>;
+    }
+    return <svg {...compactProps}>
+      <path d="M2 32c18-4 20-18 10-26M158 48c-18 4-20 18-10 26" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+      <path d="M34 5c3 9 7 13 16 16-9 3-13 7-16 16-3-9-7-13-16-16 9-3 13-7 16-16ZM126 43c3 9 7 13 16 16-9 3-13 7-16 16-3-9-7-13-16-16 9-3 13-7 16-16Z" fill="currentColor" />
+      <path d="m78 5 5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1 5-10ZM105 58l4 7 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1 4-7Z" stroke="currentColor" strokeWidth="2" />
+      <circle cx="57" cy="59" r="4" fill="currentColor" /><circle cx="112" cy="20" r="3" fill="currentColor" />
+    </svg>;
+  }
+
   const sharedProps = {
     "aria-hidden": true,
     viewBox: "0 0 400 240",
@@ -31,7 +68,7 @@ export function FrameArtwork({ frameId, compact = false }: FrameArtworkProps) {
     xmlns: "http://www.w3.org/2000/svg",
     className: cn(
       "pointer-events-none absolute inset-0 size-full text-current",
-      compact ? "opacity-80" : "opacity-70",
+      "opacity-70",
     ),
   };
 
@@ -104,7 +141,7 @@ export function CardPreview({
     <div
       className={cn(
         "relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 text-white shadow-lg",
-        normalizedFrame === "minimal" && "px-14 py-16",
+        normalizedFrame === "minimal" && "px-14 py-20",
         !hasCustomColor && cardThemeClass(theme),
         className,
       )}

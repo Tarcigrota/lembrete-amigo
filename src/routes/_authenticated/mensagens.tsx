@@ -114,7 +114,7 @@ function Mensagens() {
               {visibleMessages.map((m) => {
                 const person = people.data?.find((p) => p.id === m.person_id);
                 return (
-                  <li key={m.id}>
+                  <li key={m.id} id={`mensagem-${m.id}`}>
                     <Card className="border-border/80 shadow-sm">
                       <CardContent className="space-y-3 p-4">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -175,6 +175,11 @@ function Mensagens() {
         open={cardOpen}
         onOpenChange={setCardOpen}
         people={people.data ?? []}
+        showCreatedPreview
+        onReturnToSource={() => {
+          const targetId = cardSource ? `mensagem-${cardSource.id}` : "historico";
+          document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }}
         {...(cardSource
           ? {
               initialMessage: cardSource.content,

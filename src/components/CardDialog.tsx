@@ -68,6 +68,7 @@ export function CardDialog({
   const [personOpen, setPersonOpen] = useState(false);
   const [createdPerson, setCreatedPerson] = useState<Person | null>(null);
   const [createdCard, setCreatedCard] = useState<CardRow | null>(null);
+  const [editingCreatedCard, setEditingCreatedCard] = useState<CardRow | null>(null);
   const queryClient = useQueryClient();
   const availablePeople = createdPerson && !people.some((person) => person.id === createdPerson.id)
     ? [...people, createdPerson]
@@ -78,6 +79,7 @@ export function CardDialog({
     setError(null);
     setCreatedPerson(null);
     setCreatedCard(null);
+    setEditingCreatedCard(null);
     setPersonId(card?.person_id ?? initialPersonId ?? "");
     setTitle(card?.title ?? "Feliz aniversário!");
     setMessage(card?.message ?? initialMessage ?? "");
@@ -102,11 +104,12 @@ export function CardDialog({
         frame_id: frameId === "none" ? null : frameId,
         template_id: templateId,
       };
-      if (card?.id) {
+      const cardId = card?.id ?? editingCreatedCard?.id;
+      if (cardId) {
         const { data, error } = await supabase
           .from("cards")
           .update(payload)
-          .eq("id", card.id)
+          .eq("id", cardId)
           .select("*")
           .single();
         if (error) throw new Error(error.message);
@@ -119,8 +122,10 @@ export function CardDialog({
     },
     onSuccess: (savedCard) => {
       queryClient.invalidateQueries();
-      toast.success(card ? "Cartão atualizado!" : "Cartão criado!");
+      const wasEditing = Boolean(card || editingCreatedCard);
+      toast.success(wasEditing ? "Cartão atualizado!" : "Cartão criado!");
       if (!card && showCreatedPreview) {
+        setEditingCreatedCard(null);
         setCreatedCard(savedCard);
         return;
       }
@@ -137,7 +142,7 @@ export function CardDialog({
         await navigator.share({ title: createdCard.title, url });
         return;
       } catch {
-        return;
+        /* compartilhamento cancelado ou indisponível; oferece o link copiado */
       }
     }
     await navigator.clipboard.writeText(url);
@@ -170,7 +175,17 @@ export function CardDialog({
               <ArrowLeft className="size-4" aria-hidden />
               Voltar à mensagem
             </Button>
-            <Button type="button" variant="secondary" onClick={() => setCreatedCard(null)}>
+            <Button type="button" variant="secondary" onClick={() => {
+              setEditingCreatedCard(createdCard);
+              setPersonId(createdCard.person_id ?? "");
+              setTitle(createdCard.title);
+              setMessage(createdCard.message);
+              setTheme(createdCard.theme);
+              setCustomColor(createdCard.custom_color);
+              setFrameId(normalizeCardFrame(createdCard.frame_id));
+              setTemplateId(createdCard.template_id);
+              setCreatedCard(null);
+            }}>
               <Pencil className="size-4" aria-hidden />
               Editar cartão
             </Button>

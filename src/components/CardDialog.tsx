@@ -168,11 +168,11 @@ export function CardDialog({
             titleClassName="text-2xl"
             messageClassName="text-base leading-relaxed"
           />
-          <DialogFooter className="flex-col gap-2 sm:flex-row">
+          <div className="grid gap-2 sm:grid-cols-2">
             <Button type="button" variant="ghost" onClick={() => {
               onOpenChange(false);
               onReturnToSource?.();
-            }}>
+            }} className="sm:col-span-2">
               <ArrowLeft className="size-4" aria-hidden />
               Voltar à mensagem
             </Button>
@@ -194,7 +194,7 @@ export function CardDialog({
               <Share2 className="size-4" aria-hidden />
               Compartilhar cartão
             </Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
     );

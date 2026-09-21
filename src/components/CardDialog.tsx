@@ -73,6 +73,7 @@ export function CardDialog({
   const availablePeople = createdPerson && !people.some((person) => person.id === createdPerson.id)
     ? [...people, createdPerson]
     : people;
+  const isEditing = Boolean(card || editingCreatedCard);
 
   useEffect(() => {
     if (!open) return;
@@ -203,7 +204,7 @@ export function CardDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{card ? "Editar cartão" : "Novo cartão"}</DialogTitle>
+          <DialogTitle>{isEditing ? "Editar cartão" : "Novo cartão"}</DialogTitle>
           <DialogDescription>Monte um cartão bonito e compartilhe por link.</DialogDescription>
         </DialogHeader>
 
@@ -217,7 +218,7 @@ export function CardDialog({
             save.mutate();
           }}
         >
-          {!card ? (
+          {!isEditing ? (
             <fieldset className="space-y-2">
               <legend className="text-sm font-semibold">Comece com um modelo</legend>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">

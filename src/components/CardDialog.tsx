@@ -68,16 +68,19 @@ export function CardDialog({
   const [personOpen, setPersonOpen] = useState(false);
   const [createdPerson, setCreatedPerson] = useState<Person | null>(null);
   const [createdCard, setCreatedCard] = useState<CardRow | null>(null);
+  const [editingCreatedCard, setEditingCreatedCard] = useState<CardRow | null>(null);
   const queryClient = useQueryClient();
   const availablePeople = createdPerson && !people.some((person) => person.id === createdPerson.id)
     ? [...people, createdPerson]
     : people;
+  const isEditing = Boolean(card || editingCreatedCard);
 
   useEffect(() => {
     if (!open) return;
     setError(null);
     setCreatedPerson(null);
     setCreatedCard(null);
+    setEditingCreatedCard(null);
     setPersonId(card?.person_id ?? initialPersonId ?? "");
     setTitle(card?.title ?? "Feliz aniversário!");
     setMessage(card?.message ?? initialMessage ?? "");
@@ -102,11 +105,12 @@ export function CardDialog({
         frame_id: frameId === "none" ? null : frameId,
         template_id: templateId,
       };
-      if (card?.id) {
+      const cardId = card?.id ?? editingCreatedCard?.id;
+      if (cardId) {
         const { data, error } = await supabase
           .from("cards")
           .update(payload)
-          .eq("id", card.id)
+          .eq("id", cardId)
           .select("*")
           .single();
         if (error) throw new Error(error.message);
@@ -119,8 +123,10 @@ export function CardDialog({
     },
     onSuccess: (savedCard) => {
       queryClient.invalidateQueries();
-      toast.success(card ? "Cartão atualizado!" : "Cartão criado!");
+      const wasEditing = Boolean(card || editingCreatedCard);
+      toast.success(wasEditing ? "Cartão atualizado!" : "Cartão criado!");
       if (!card && showCreatedPreview) {
+        setEditingCreatedCard(null);
         setCreatedCard(savedCard);
         return;
       }
@@ -137,7 +143,7 @@ export function CardDialog({
         await navigator.share({ title: createdCard.title, url });
         return;
       } catch {
-        return;
+        /* compartilhamento cancelado ou indisponível; oferece o link copiado */
       }
     }
     await navigator.clipboard.writeText(url);
@@ -162,15 +168,25 @@ export function CardDialog({
             titleClassName="text-2xl"
             messageClassName="text-base leading-relaxed"
           />
-          <DialogFooter className="flex-col gap-2 sm:flex-row">
+          <div className="grid gap-2 sm:grid-cols-2">
             <Button type="button" variant="ghost" onClick={() => {
               onOpenChange(false);
               onReturnToSource?.();
-            }}>
+            }} className="sm:col-span-2">
               <ArrowLeft className="size-4" aria-hidden />
               Voltar à mensagem
             </Button>
-            <Button type="button" variant="secondary" onClick={() => setCreatedCard(null)}>
+            <Button type="button" variant="secondary" onClick={() => {
+              setEditingCreatedCard(createdCard);
+              setPersonId(createdCard.person_id ?? "");
+              setTitle(createdCard.title);
+              setMessage(createdCard.message);
+              setTheme(createdCard.theme);
+              setCustomColor(createdCard.custom_color);
+              setFrameId(normalizeCardFrame(createdCard.frame_id));
+              setTemplateId(createdCard.template_id);
+              setCreatedCard(null);
+            }}>
               <Pencil className="size-4" aria-hidden />
               Editar cartão
             </Button>
@@ -178,7 +194,7 @@ export function CardDialog({
               <Share2 className="size-4" aria-hidden />
               Compartilhar cartão
             </Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
     );
@@ -188,7 +204,7 @@ export function CardDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{card ? "Editar cartão" : "Novo cartão"}</DialogTitle>
+          <DialogTitle>{isEditing ? "Editar cartão" : "Novo cartão"}</DialogTitle>
           <DialogDescription>Monte um cartão bonito e compartilhe por link.</DialogDescription>
         </DialogHeader>
 
@@ -202,7 +218,7 @@ export function CardDialog({
             save.mutate();
           }}
         >
-          {!card ? (
+          {!isEditing ? (
             <fieldset className="space-y-2">
               <legend className="text-sm font-semibold">Comece com um modelo</legend>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -318,7 +334,7 @@ export function CardDialog({
 
           <fieldset className="space-y-2">
             <legend className="text-sm font-semibold">Moldura</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {CARD_FRAMES.map((frame) => (
                 <Button
                   key={frame.value}
@@ -329,7 +345,7 @@ export function CardDialog({
                   onClick={() => setFrameId(frame.value)}
                 >
                   <span className={cn(
-                    "relative block h-14 w-full max-w-24 overflow-hidden rounded-md shadow-sm",
+                    "relative block h-16 w-full overflow-hidden rounded-md shadow-sm",
                     frameThumbnailThemes[frame.value],
                   )}>
                     {frame.value === "none" ? (

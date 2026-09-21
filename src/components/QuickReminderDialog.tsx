@@ -86,9 +86,11 @@ export function QuickReminderDialog({
         targetPersonId = data.id;
       }
 
+      if (!targetPersonId) throw new Error("Escolha uma pessoa ou cadastre uma nova.");
+
       const { error: dateError } = await supabase.from("important_dates").insert({
         user_id: userId,
-        person_id: targetPersonId || null,
+        person_id: targetPersonId,
         title: dateDraft.title.trim(),
         date_type: dateDraft.dateType,
         event_date: dateDraft.eventDate,

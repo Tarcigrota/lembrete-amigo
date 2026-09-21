@@ -104,7 +104,7 @@ export function CardPreview({
     <div
       className={cn(
         "relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 text-white shadow-lg",
-        normalizedFrame === "minimal" && "px-10 py-10",
+        normalizedFrame === "minimal" && "px-14 py-16",
         !hasCustomColor && cardThemeClass(theme),
         className,
       )}

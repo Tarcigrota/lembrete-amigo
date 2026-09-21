@@ -333,7 +333,7 @@ export function CardDialog({
 
           <fieldset className="space-y-2">
             <legend className="text-sm font-semibold">Moldura</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {CARD_FRAMES.map((frame) => (
                 <Button
                   key={frame.value}
@@ -344,7 +344,7 @@ export function CardDialog({
                   onClick={() => setFrameId(frame.value)}
                 >
                   <span className={cn(
-                    "relative block h-14 w-full max-w-24 overflow-hidden rounded-md shadow-sm",
+                    "relative block h-16 w-full overflow-hidden rounded-md shadow-sm",
                     frameThumbnailThemes[frame.value],
                   )}>
                     {frame.value === "none" ? (

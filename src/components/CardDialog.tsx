@@ -345,7 +345,7 @@ export function CardDialog({
                   onClick={() => setFrameId(frame.value)}
                 >
                   <span className={cn(
-                    "relative block h-16 w-full overflow-hidden rounded-md shadow-sm",
+                    "relative block h-16 w-full overflow-hidden rounded-md shadow-sm [&_svg]:!size-full",
                     frameThumbnailThemes[frame.value],
                   )}>
                     {frame.value === "none" ? (

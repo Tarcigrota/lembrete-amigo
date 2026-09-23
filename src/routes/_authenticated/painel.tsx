@@ -17,22 +17,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/_authenticated/painel")({
-  head: () => ({
-    meta: [
-      { title: "Painel — Lembre-me" },
-      {
-        name: "description",
-        content: "Acompanhe suas próximas datas, lembretes e momentos importantes no Lembre-me.",
-      },
-      { property: "og:title", content: "Painel — Lembre-me" },
-      {
-        property: "og:description",
-        content: "Acompanhe suas próximas datas, lembretes e momentos importantes no Lembre-me.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
   component: Painel,
 });
 
@@ -160,14 +144,11 @@ function Painel() {
         ) : null}
 
         <section aria-labelledby="proximas">
-          <div className="mb-5 flex items-end justify-between gap-4">
+          <div className="mb-5">
             <div>
               <p className="mb-1 text-xs font-semibold tracking-widest text-primary uppercase">No seu horizonte</p>
               <h2 id="proximas" className="font-display text-2xl font-semibold">Próximas datas</h2>
             </div>
-            <Button asChild variant="ghost" size="sm" className="text-primary">
-              <Link to="/datas">Ver todas</Link>
-            </Button>
           </div>
           {loading ? (
             <div className="space-y-3">

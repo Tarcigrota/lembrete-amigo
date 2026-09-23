@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bell, Bookmark, CalendarDays, History, Mail, Sparkles, Users } from "lucide-react";
+import { Bell, CalendarDays, History, Mail, Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -76,12 +77,7 @@ function Landing() {
       </div>
 
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-6 md:py-7">
-        <div className="flex items-center gap-2">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-sm shadow-primary/25">
-            <Bookmark className="size-5" aria-hidden />
-          </span>
-          <span className="font-display text-lg font-bold tracking-tight text-landing-heading">Lembre-me</span>
-        </div>
+        <BrandLogo tagline className="max-w-[14rem] sm:max-w-none" />
         <Button asChild variant="ghost">
           <Link to="/auth">Entrar</Link>
         </Button>

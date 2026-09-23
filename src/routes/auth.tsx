@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { Bookmark, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -100,11 +101,8 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-brand-soft px-5 py-12">
       <div className="w-full max-w-md">
-        <Link to="/" className="mb-8 flex items-center justify-center gap-2">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-sm shadow-primary/25">
-            <Bookmark className="size-5" aria-hidden />
-          </span>
-          <span className="font-display text-lg font-bold tracking-tight">Lembre-me</span>
+        <Link to="/" className="mb-8 flex justify-center" aria-label="Lembre-me — voltar ao início">
+          <BrandLogo tagline className="max-w-full" />
         </Link>
 
         <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-xl shadow-primary/10 md:p-8">

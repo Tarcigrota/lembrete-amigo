@@ -1,7 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import {
   Bell,
-  Bookmark,
   CalendarDays,
   Crown,
   LayoutDashboard,
@@ -16,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const NAV = [
   { to: "/painel", label: "Painel", icon: LayoutDashboard, mobile: true },
@@ -63,11 +63,8 @@ export function AppShell({
       <div className="mx-auto flex w-full max-w-7xl">
         {/* Sidebar desktop */}
         <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border/70 bg-card/80 px-4 py-6 backdrop-blur-xl md:flex">
-          <Link to="/painel" className="mb-9 flex items-center gap-2 px-2">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-sm shadow-primary/25">
-              <Bookmark className="size-4.5" aria-hidden />
-            </span>
-            <span className="font-display text-lg font-bold tracking-tight">Lembre-me</span>
+          <Link to="/painel" className="mb-9 px-2" aria-label="Lembre-me — ir para o Painel">
+            <BrandLogo className="max-w-full" />
           </Link>
           <nav aria-label="Navegação principal" className="flex flex-1 flex-col gap-1">
             {NAV.map((item) => (
@@ -99,11 +96,16 @@ export function AppShell({
         <div className="min-w-0 flex-1 pb-24 md:pb-8">
           <header className="sticky top-0 z-20 border-b border-border/70 bg-background/85 px-4 py-4 backdrop-blur-xl md:px-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-3">
+                <Link to="/painel" className="shrink-0 md:hidden" aria-label="Lembre-me — ir para o Painel">
+                  <BrandLogo variant="symbol" className="size-9" />
+                </Link>
+                <div className="min-w-0">
                 <h1 className="truncate font-display text-2xl font-bold">{title}</h1>
                 {subtitle ? (
                   <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
                 ) : null}
+                </div>
               </div>
               <div className="flex items-center gap-2">
                 <Link

@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 type BrandLogoProps = {
@@ -8,7 +9,7 @@ type BrandLogoProps = {
 };
 
 function BrandSymbol({ className, inverse = false }: Pick<BrandLogoProps, "className" | "inverse">) {
-  const gradientId = `logo-gradient-${inverse ? "inverse" : "light"}`;
+  const gradientId = useId();
 
   return (
     <svg

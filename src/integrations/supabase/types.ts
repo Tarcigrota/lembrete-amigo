@@ -117,6 +117,56 @@ export type Database = {
           },
         ]
       }
+      memories: {
+        Row: {
+          caption: string | null
+          created_at: string
+          date: string
+          event: string | null
+          id: string
+          location: string | null
+          person_id: string
+          photo: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          date: string
+          event?: string | null
+          id?: string
+          location?: string | null
+          person_id: string
+          photo?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          date?: string
+          event?: string | null
+          id?: string
+          location?: string | null
+          person_id?: string
+          photo?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "memories_person_owner_fkey"
+            columns: ["person_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           content: string

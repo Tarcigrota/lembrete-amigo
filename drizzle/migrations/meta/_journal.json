@@ -29,6 +29,13 @@
       "when": 1789868688188,
       "tag": "0003_add_card_customization",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790296033019,
+      "tag": "0004_create_memories",
+      "breakpoints": true
     }
   ]
 }

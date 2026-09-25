@@ -66,6 +66,20 @@ export type NotificationRow = {
   created_at: string;
 };
 
+export type Memory = {
+  id: string;
+  user_id: string;
+  person_id: string;
+  photo: string | null;
+  title: string;
+  date: string;
+  location: string | null;
+  event: string | null;
+  caption: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 async function unwrap<T>(p: PromiseLike<{ data: T | null; error: { message: string } | null }>) {
   const { data, error } = await p;
   if (error) throw new Error(error.message);
@@ -91,6 +105,10 @@ export const api = {
   cards: () =>
     unwrap<CardRow[]>(
       supabase.from("cards").select("*").order("created_at", { ascending: false }) as never,
+    ),
+  memories: () =>
+    unwrap<Memory[]>(
+      supabase.from("memories").select("*").order("date", { ascending: false }) as never,
     ),
   notifications: () =>
     unwrap<NotificationRow[]>(

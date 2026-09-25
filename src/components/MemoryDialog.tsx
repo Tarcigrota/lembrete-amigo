@@ -58,6 +58,7 @@ export function MemoryDialog({
   const [caption, setCaption] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const originalPhoto = memory?.photo ?? "";
   const inputRef = useRef<HTMLInputElement>(null);
   const preview = useMemoryPhotoUrl(photo);
   const queryClient = useQueryClient();
@@ -87,7 +88,7 @@ export function MemoryDialog({
       const previous = photo;
       const path = await uploadMemoryPhoto(file);
       setPhoto(path);
-      if (previous) await deleteMemoryPhoto(previous);
+      if (previous && previous !== originalPhoto) await deleteMemoryPhoto(previous);
     } catch (reason) {
       toast.error(reason instanceof Error ? reason.message : "Não foi possível enviar a foto.");
     } finally {
@@ -129,6 +130,9 @@ export function MemoryDialog({
       }
     },
     onSuccess: () => {
+      if (originalPhoto && originalPhoto !== photo) {
+        void deleteMemoryPhoto(originalPhoto).catch(() => undefined);
+      }
       queryClient.invalidateQueries({ queryKey: ["memories"] });
       toast.success(memory ? "Memória atualizada!" : "Memória guardada!");
       onOpenChange(false);
@@ -139,8 +143,15 @@ export function MemoryDialog({
     },
   });
 
+  function changeOpen(nextOpen: boolean) {
+    if (!nextOpen && photo && photo !== originalPhoto && !save.isSuccess) {
+      void deleteMemoryPhoto(photo).catch(() => undefined);
+    }
+    onOpenChange(nextOpen);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       <DialogContent className="max-h-[92vh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-2xl p-4 sm:max-w-xl sm:p-6">
         <DialogHeader>
           <DialogTitle>{memory ? "Editar memória" : "Nova memória"}</DialogTitle>
@@ -182,7 +193,7 @@ export function MemoryDialog({
                     {uploading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ImagePlus className="size-4" aria-hidden />}
                     {photo ? "Substituir foto" : "Adicionar foto"}
                   </Button>
-                  {photo ? <Button type="button" variant="ghost" disabled={uploading} onClick={() => { const previous = photo; setPhoto(""); void deleteMemoryPhoto(previous).catch(() => toast.error("Não foi possível remover a foto.")); }}><Trash2 className="size-4" aria-hidden />Remover</Button> : null}
+                  {photo ? <Button type="button" variant="ghost" disabled={uploading} onClick={() => { const previous = photo; setPhoto(""); if (previous !== originalPhoto) void deleteMemoryPhoto(previous).catch(() => toast.error("Não foi possível remover a foto.")); }}><Trash2 className="size-4" aria-hidden />Remover</Button> : null}
                 </div>
               </div>
             </div>
@@ -204,7 +215,7 @@ export function MemoryDialog({
 
             {error ? <p role="alert" className="text-sm font-semibold text-destructive">{error}</p> : null}
             <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
+              <Button type="button" variant="ghost" onClick={() => changeOpen(false)}>Cancelar</Button>
               <Button type="submit" disabled={save.isPending || uploading}>{save.isPending ? "Salvando..." : "Salvar memória"}</Button>
             </DialogFooter>
           </form>

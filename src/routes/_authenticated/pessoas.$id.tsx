@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, CalendarDays, Pencil, Plus, Sparkles } from "lucide-react";
-import { api } from "@/lib/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, CalendarDays, MapPin, Pencil, Plus, Sparkles, Trash2, Images } from "lucide-react";
+import { toast } from "sonner";
+import { api, type Memory } from "@/lib/api";
+import { supabase } from "@/integrations/supabase/client";
+import { deleteMemoryPhoto } from "@/lib/memory-photos";
 import {
   countdownLabel,
   dateTypeEmoji,
@@ -18,19 +21,61 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PersonAvatar } from "@/components/PersonAvatar";
+import { MemoryDialog } from "@/components/MemoryDialog";
+import { MemoryPhoto } from "@/components/MemoryPhoto";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/_authenticated/pessoas/$id")({
   component: PersonDetail,
+  head: () => ({
+    meta: [
+      { title: "Perfil e memórias | Lembre-me" },
+      { name: "description", content: "Guarde datas, detalhes e memórias privadas de alguém importante." },
+      { property: "og:title", content: "Perfil e memórias | Lembre-me" },
+      { property: "og:description", content: "Guarde datas, detalhes e memórias privadas de alguém importante." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
 });
 
 function PersonDetail() {
   const { id } = Route.useParams();
   const [editOpen, setEditOpen] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
+  const [memoryOpen, setMemoryOpen] = useState(false);
+  const [editingMemory, setEditingMemory] = useState<Memory | null>(null);
+  const [removingMemory, setRemovingMemory] = useState<Memory | null>(null);
+  const queryClient = useQueryClient();
 
   const person = useQuery({ queryKey: ["person", id], queryFn: () => api.person(id) });
   const people = useQuery({ queryKey: ["people"], queryFn: api.people });
   const dates = useQuery({ queryKey: ["dates"], queryFn: api.dates });
+  const memories = useQuery({ queryKey: ["memories"], queryFn: api.memories });
+  const personMemories = (memories.data ?? []).filter((memory) => memory.person_id === id);
+
+  const removeMemory = useMutation({
+    mutationFn: async (memory: Memory) => {
+      const { error } = await supabase.from("memories").delete().eq("id", memory.id);
+      if (error) throw new Error(error.message);
+      if (memory.photo) await deleteMemoryPhoto(memory.photo);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["memories"] });
+      setRemovingMemory(null);
+      toast.success("Memória excluída.");
+    },
+    onError: (reason: Error) => toast.error(reason.message),
+  });
 
   const personDates = (dates.data ?? [])
     .filter((d) => d.person_id === id)
@@ -80,7 +125,7 @@ function PersonDetail() {
       title={p.name}
       subtitle={p.relationship ?? ""}
       action={
-        <div className="flex gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={() => setEditOpen(true)}>
             <Pencil className="mr-1.5 size-4" aria-hidden />
             Editar
@@ -91,6 +136,10 @@ function PersonDetail() {
           >
             <Plus className="mr-1.5 size-4" aria-hidden />
             Nova data
+          </Button>
+          <Button variant="secondary" onClick={() => { setEditingMemory(null); setMemoryOpen(true); }}>
+            <Images className="mr-1.5 size-4" aria-hidden />
+            Nova memória
           </Button>
         </div>
       }
@@ -143,6 +192,45 @@ function PersonDetail() {
             </dl>
           </section>
         ) : null}
+
+        <section aria-labelledby="memorias-pessoa">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 id="memorias-pessoa" className="font-display text-xl">Memórias com esta pessoa</h3>
+              <p className="text-sm text-muted-foreground">Momentos privados que ajudam a manter esse vínculo vivo.</p>
+            </div>
+            <Button variant="secondary" size="sm" onClick={() => { setEditingMemory(null); setMemoryOpen(true); }}>
+              <Plus className="size-4" aria-hidden />Adicionar memória
+            </Button>
+          </div>
+          {memories.isLoading ? (
+            <div className="grid gap-4 sm:grid-cols-2"><Skeleton className="h-72 rounded-2xl" /><Skeleton className="h-72 rounded-2xl" /></div>
+          ) : personMemories.length === 0 ? (
+            <EmptyState icon={Images} title="Nenhuma memória guardada" description={`Registre um momento vivido com ${p.nickname || p.name}.`} action={<Button onClick={() => setMemoryOpen(true)}>Guardar primeira memória</Button>} />
+          ) : (
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {personMemories.map((memory) => (
+                <li key={memory.id}>
+                  <Card className="h-full overflow-hidden border-border/70 shadow-sm">
+                    <div className="aspect-[16/9] overflow-hidden"><MemoryPhoto photo={memory.photo} alt={`Foto de ${memory.title}`} /></div>
+                    <CardContent className="space-y-3 p-4">
+                      <div>
+                        <p className="font-display text-lg font-semibold text-heading">{memory.title}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{new Date(`${memory.date}T12:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}{memory.event ? ` · ${memory.event}` : ""}</p>
+                      </div>
+                      {memory.location ? <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><MapPin className="size-4 shrink-0" aria-hidden />{memory.location}</p> : null}
+                      {memory.caption ? <p className="line-clamp-4 whitespace-pre-wrap text-sm leading-relaxed">{memory.caption}</p> : null}
+                      <div className="flex justify-end gap-1 pt-1">
+                        <Button size="icon" variant="ghost" aria-label={`Editar ${memory.title}`} onClick={() => { setEditingMemory(memory); setMemoryOpen(true); }}><Pencil className="size-4" aria-hidden /></Button>
+                        <Button size="icon" variant="ghost" aria-label={`Excluir ${memory.title}`} onClick={() => setRemovingMemory(memory)}><Trash2 className="size-4 text-destructive" aria-hidden /></Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         <section aria-labelledby="datas-pessoa">
           <h3 id="datas-pessoa" className="mb-3 font-display text-xl">
@@ -199,6 +287,13 @@ function PersonDetail() {
         date={null}
         defaultPersonId={p.id}
       />
+      <MemoryDialog open={memoryOpen} onOpenChange={setMemoryOpen} people={people.data ?? []} memory={editingMemory} defaultPersonId={p.id} />
+      <AlertDialog open={Boolean(removingMemory)} onOpenChange={(nextOpen) => !nextOpen && setRemovingMemory(null)}>
+        <AlertDialogContent className="w-[calc(100%-1.5rem)] rounded-2xl">
+          <AlertDialogHeader><AlertDialogTitle>Excluir esta memória?</AlertDialogTitle><AlertDialogDescription>A foto e o registro serão removidos. Esta ação não pode ser desfeita.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction onClick={() => removingMemory && removeMemory.mutate(removingMemory)} disabled={removeMemory.isPending}>Excluir memória</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AppShell>
   );
 }

@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep the first Memories nucleus inside each person's detail page; memories are private, person-owned CRUD records with photos in the private `memory-photos` bucket, avoiding a standalone feed until that product phase is requested.

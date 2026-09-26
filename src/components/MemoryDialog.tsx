@@ -60,12 +60,14 @@ export function MemoryDialog({
   const [uploading, setUploading] = useState(false);
   const originalPhoto = memory?.photo ?? "";
   const inputRef = useRef<HTMLInputElement>(null);
+  const savedRef = useRef(false);
   const preview = useMemoryPhotoUrl(photo);
   const queryClient = useQueryClient();
   const selectedPerson = people.find((person) => person.id === personId);
 
   useEffect(() => {
     if (!open) return;
+    savedRef.current = false;
     const knownEvent = MEMORY_EVENTS.includes(memory?.event as (typeof MEMORY_EVENTS)[number]);
     setPersonId(memory?.person_id ?? defaultPersonId ?? "");
     setPhoto(memory?.photo ?? "");
@@ -80,8 +82,14 @@ export function MemoryDialog({
 
   async function choosePhoto(file?: File | null) {
     if (!file) return;
-    if (!file.type.startsWith("image/")) return toast.error("Escolha um arquivo de imagem.");
-    if (file.size > 5 * 1024 * 1024) return toast.error("A imagem deve ter até 5 MB.");
+    if (!file.type.startsWith("image/")) {
+      toast.error("Escolha um arquivo de imagem.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("A imagem deve ter até 5 MB.");
+      return;
+    }
 
     setUploading(true);
     try {
@@ -130,6 +138,7 @@ export function MemoryDialog({
       }
     },
     onSuccess: () => {
+      savedRef.current = true;
       if (originalPhoto && originalPhoto !== photo) {
         void deleteMemoryPhoto(originalPhoto).catch(() => undefined);
       }
@@ -144,7 +153,7 @@ export function MemoryDialog({
   });
 
   function changeOpen(nextOpen: boolean) {
-    if (!nextOpen && photo && photo !== originalPhoto && !save.isSuccess) {
+    if (!nextOpen && photo && photo !== originalPhoto && !savedRef.current) {
       void deleteMemoryPhoto(photo).catch(() => undefined);
     }
     onOpenChange(nextOpen);
@@ -168,7 +177,7 @@ export function MemoryDialog({
             <div className="space-y-2">
               <Label htmlFor="memory-person">Pessoa *</Label>
               <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-card p-3">
-                <PersonAvatar name={selectedPerson?.name ?? "Pessoa"} photoUrl={selectedPerson?.photo_url} className="size-11 shrink-0" />
+                <PersonAvatar name={selectedPerson?.name ?? "Pessoa"} photoUrl={selectedPerson?.photo_url ?? null} className="size-11 shrink-0" />
                 <select
                   id="memory-person"
                   className="h-10 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm"

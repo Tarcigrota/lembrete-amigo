@@ -222,7 +222,7 @@ function PersonDetail() {
                     onClick={() => setSelectedMemory(memory)}
                   >
                     <span className="flex h-full w-full min-w-0 flex-col">
-                      <span className="aspect-[4/3] w-full shrink-0 overflow-hidden"><MemoryPhoto photo={memory.photo} alt={`Foto de ${memory.title}`} className="transition-transform duration-300 group-hover:scale-[1.02]" /></span>
+                       <span className="aspect-[4/3] w-full shrink-0 overflow-hidden"><MemoryPhoto photo={memory.photo} alt={`Foto de ${memory.title}`} /></span>
                       <span className="flex min-h-40 min-w-0 flex-1 flex-col p-4">
                         <span className="line-clamp-2 whitespace-normal break-words font-display text-lg font-semibold leading-snug text-heading">{memory.title}</span>
                         <span className="mt-1 whitespace-normal text-xs font-normal text-muted-foreground">{new Date(`${memory.date}T12:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}</span>
@@ -292,7 +292,7 @@ function PersonDetail() {
         date={null}
         defaultPersonId={p.id}
       />
-      <MemoryDialog open={memoryOpen} onOpenChange={setMemoryOpen} people={people.data ?? []} memory={editingMemory} defaultPersonId={p.id} />
+      <MemoryDialog open={memoryOpen} onOpenChange={setMemoryOpen} person={p} memory={editingMemory} />
       <MemoryDetailDialog
         memory={selectedMemory}
         personName={p.nickname || p.name}

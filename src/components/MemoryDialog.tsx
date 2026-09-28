@@ -38,17 +38,14 @@ const memorySchema = z.object({
 export function MemoryDialog({
   open,
   onOpenChange,
-  people,
+  person,
   memory,
-  defaultPersonId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  people: Person[];
+  person: Person;
   memory?: Memory | null;
-  defaultPersonId?: string;
 }) {
-  const [personId, setPersonId] = useState("");
   const [photo, setPhoto] = useState("");
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
@@ -63,13 +60,12 @@ export function MemoryDialog({
   const savedRef = useRef(false);
   const preview = useMemoryPhotoUrl(photo);
   const queryClient = useQueryClient();
-  const selectedPerson = people.find((person) => person.id === personId);
+  const personId = memory?.person_id ?? person.id;
 
   useEffect(() => {
     if (!open) return;
     savedRef.current = false;
     const knownEvent = MEMORY_EVENTS.includes(memory?.event as (typeof MEMORY_EVENTS)[number]);
-    setPersonId(memory?.person_id ?? defaultPersonId ?? "");
     setPhoto(memory?.photo ?? "");
     setTitle(memory?.title ?? "");
     setDate(memory?.date ?? "");
@@ -78,7 +74,7 @@ export function MemoryDialog({
     setCustomEvent(!knownEvent ? (memory?.event ?? "") : "");
     setCaption(memory?.caption ?? "");
     setError(null);
-  }, [open, memory, defaultPersonId]);
+  }, [open, memory]);
 
   async function choosePhoto(file?: File | null) {
     if (!file) return;
@@ -167,33 +163,22 @@ export function MemoryDialog({
           <DialogDescription>Guarde um momento vivido com alguém importante.</DialogDescription>
         </DialogHeader>
 
-        {people.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-card p-6 text-center">
-            <p className="font-semibold text-heading">Cadastre uma pessoa primeiro</p>
-            <p className="mt-1 text-sm text-muted-foreground">Toda memória precisa estar ligada a alguém do Lembre-me.</p>
-          </div>
-        ) : (
-          <form className="space-y-5" onSubmit={(submitEvent) => { submitEvent.preventDefault(); save.mutate(); }}>
+        <form className="space-y-5" onSubmit={(submitEvent) => { submitEvent.preventDefault(); save.mutate(); }}>
             <div className="space-y-2">
-              <Label htmlFor="memory-person">Pessoa *</Label>
-              <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-card p-3">
-                <PersonAvatar name={selectedPerson?.name ?? "Pessoa"} photoUrl={selectedPerson?.photo_url ?? null} className="size-11 shrink-0" />
-                <select
-                  id="memory-person"
-                  className="h-10 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm"
-                  value={personId}
-                  onChange={(changeEvent) => setPersonId(changeEvent.target.value)}
-                >
-                  <option value="" disabled>Selecione uma pessoa</option>
-                  {people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
-                </select>
+              <Label>Pessoa</Label>
+              <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-secondary/35 p-3" aria-label={`Pessoa: ${person.name}`}>
+                <PersonAvatar name={person.name} photoUrl={person.photo_url ?? null} className="size-11 shrink-0" />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-heading">{person.name}</p>
+                  <p className="text-xs text-muted-foreground">Vinculada a esta memória</p>
+                </div>
               </div>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="memory-photo">Foto</Label>
               <div className="overflow-hidden rounded-2xl border border-border/70 bg-card">
-                {preview ? <img src={preview} alt="Prévia da memória" className="aspect-[16/9] w-full object-cover" /> : (
+                {preview ? <img src={preview} alt="Prévia da memória" className="aspect-[16/9] w-full bg-secondary/40 object-contain object-center" /> : (
                   <div className="flex aspect-[16/9] items-center justify-center bg-secondary/45 text-muted-foreground"><ImagePlus className="size-8" aria-hidden /></div>
                 )}
                 <div className="flex flex-wrap gap-2 p-3">
@@ -228,7 +213,6 @@ export function MemoryDialog({
               <Button type="submit" disabled={save.isPending || uploading}>{save.isPending ? "Salvando..." : "Salvar memória"}</Button>
             </DialogFooter>
           </form>
-        )}
       </DialogContent>
     </Dialog>
   );

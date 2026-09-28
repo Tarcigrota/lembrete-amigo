@@ -13,7 +13,11 @@ export function MemoryPhoto({
 }) {
   const src = useMemoryPhotoUrl(photo);
   return src ? (
-    <img src={src} alt={alt} className={cn("h-full w-full object-cover", className)} />
+    <img
+      src={src}
+      alt={alt}
+      className={cn("h-full w-full bg-secondary/40 object-contain object-center", className)}
+    />
   ) : (
     <div
       className={cn(

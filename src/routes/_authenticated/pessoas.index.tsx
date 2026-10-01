@@ -25,6 +25,14 @@ import {
 
 export const Route = createFileRoute("/_authenticated/pessoas/")({
   component: Pessoas,
+  head: () => ({ meta: [
+    { title: "Pessoas | Lembre-me" },
+    { name: "description", content: "Organize os perfis das pessoas importantes para você." },
+    { property: "og:title", content: "Pessoas | Lembre-me" },
+    { property: "og:description", content: "Organize os perfis das pessoas importantes para você." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function Pessoas() {

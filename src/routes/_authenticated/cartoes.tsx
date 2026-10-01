@@ -13,6 +13,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/_authenticated/cartoes")({
   component: Cartoes,
+  head: () => ({ meta: [
+    { title: "Cartões | Lembre-me" },
+    { name: "description", content: "Crie, salve e compartilhe cartões especiais." },
+    { property: "og:title", content: "Cartões | Lembre-me" },
+    { property: "og:description", content: "Crie, salve e compartilhe cartões especiais." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function Cartoes() {

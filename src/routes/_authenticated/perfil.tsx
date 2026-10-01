@@ -13,6 +13,14 @@ import { useEntitlements } from "@/lib/entitlements";
 
 export const Route = createFileRoute("/_authenticated/perfil")({
   component: Perfil,
+  head: () => ({ meta: [
+    { title: "Perfil | Lembre-me" },
+    { name: "description", content: "Consulte seus dados e o plano atual no Lembre-me." },
+    { property: "og:title", content: "Perfil | Lembre-me" },
+    { property: "og:description", content: "Consulte seus dados e o plano atual no Lembre-me." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function Perfil() {

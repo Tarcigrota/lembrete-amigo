@@ -8,6 +8,14 @@ import { useEntitlements } from "@/lib/entitlements";
 
 export const Route = createFileRoute("/_authenticated/premium")({
   component: Premium,
+  head: () => ({ meta: [
+    { title: "Planos Free e Premium | Lembre-me" },
+    { name: "description", content: "Compare os recursos dos planos Free e Premium do Lembre-me." },
+    { property: "og:title", content: "Planos Free e Premium | Lembre-me" },
+    { property: "og:description", content: "Compare os recursos dos planos Free e Premium do Lembre-me." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 const PLANS = [

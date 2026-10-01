@@ -12,6 +12,14 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/notificacoes")({
   component: Notificacoes,
+  head: () => ({ meta: [
+    { title: "Lembretes | Lembre-me" },
+    { name: "description", content: "Veja avisos das datas importantes que estão chegando." },
+    { property: "og:title", content: "Lembretes | Lembre-me" },
+    { property: "og:description", content: "Veja avisos das datas importantes que estão chegando." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function Notificacoes() {

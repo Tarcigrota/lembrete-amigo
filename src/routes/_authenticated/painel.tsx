@@ -18,6 +18,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/_authenticated/painel")({
   component: Painel,
+  head: () => ({ meta: [
+    { title: "Painel | Lembre-me" },
+    { name: "description", content: "Acompanhe pessoas, datas e lembretes importantes no Lembre-me." },
+    { property: "og:title", content: "Painel | Lembre-me" },
+    { property: "og:description", content: "Acompanhe pessoas, datas e lembretes importantes no Lembre-me." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function Painel() {

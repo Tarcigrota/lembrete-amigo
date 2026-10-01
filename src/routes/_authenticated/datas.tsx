@@ -24,6 +24,14 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/datas")({
   component: Datas,
+  head: () => ({ meta: [
+    { title: "Datas importantes | Lembre-me" },
+    { name: "description", content: "Guarde aniversários e outras datas especiais." },
+    { property: "og:title", content: "Datas importantes | Lembre-me" },
+    { property: "og:description", content: "Guarde aniversários e outras datas especiais." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 const WEEKDAYS = ["D", "S", "T", "Q", "Q", "S", "S"];

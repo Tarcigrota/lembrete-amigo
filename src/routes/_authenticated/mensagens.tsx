@@ -19,6 +19,14 @@ export const Route = createFileRoute("/_authenticated/mensagens")({
   validateSearch: (search: Record<string, unknown>): Search =>
     typeof search['pessoa'] === "string" ? { pessoa: search['pessoa'] } : {},
   component: Mensagens,
+  head: () => ({ meta: [
+    { title: "Mensagens | Lembre-me" },
+    { name: "description", content: "Crie e guarde mensagens personalizadas para pessoas especiais." },
+    { property: "og:title", content: "Mensagens | Lembre-me" },
+    { property: "og:description", content: "Crie e guarde mensagens personalizadas para pessoas especiais." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function Mensagens() {

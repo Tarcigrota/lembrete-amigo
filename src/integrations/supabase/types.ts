@@ -367,6 +367,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_create_person: { Args: never; Returns: boolean }
+      can_use_feature: { Args: { feature_key: string }; Returns: boolean }
+      current_user_plan: { Args: never; Returns: string }
       sync_notifications: { Args: never; Returns: number }
     }
     Enums: {

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Person } from "@/lib/api";
+import { assertCanCreatePerson, isPeopleLimitError } from "@/lib/entitlements";
 import {
   PersonFields,
   emptyPersonDraft,
@@ -33,12 +35,14 @@ export function PersonDialog({
 }) {
   const [draft, setDraft] = useState<PersonDraft>(emptyPersonDraft);
   const [error, setError] = useState<string | null>(null);
+  const [limitReached, setLimitReached] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
     if (open) {
       setDraft(personDraftFrom(person));
       setError(null);
+      setLimitReached(false);
     }
   }, [open, person]);
 
@@ -58,6 +62,7 @@ export function PersonDialog({
         if (error) throw new Error(error.message);
         return data as Person;
       } else {
+        await assertCanCreatePerson();
         const { data, error } = await supabase.from("people").insert(payload).select("*").single();
         if (error) throw new Error(error.message);
         return data as Person;
@@ -69,7 +74,10 @@ export function PersonDialog({
       onSaved?.(savedPerson);
       onOpenChange(false);
     },
-    onError: (e: Error) => setError(e.message),
+    onError: (e: Error) => {
+      setError(e.message);
+      setLimitReached(isPeopleLimitError(e));
+    },
   });
 
   return (
@@ -96,9 +104,10 @@ export function PersonDialog({
           <PersonFields draft={draft} onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))} />
 
           {error ? (
-            <p role="alert" className="text-sm font-semibold text-destructive">
-              {error}
-            </p>
+            <div role="alert" className="space-y-2">
+              <p className="text-sm font-semibold text-destructive">{error}</p>
+              {limitReached ? <Button asChild type="button" variant="secondary" size="sm"><Link to="/premium">Conhecer o Premium</Link></Button> : null}
+            </div>
           ) : null}
 
           <DialogFooter>

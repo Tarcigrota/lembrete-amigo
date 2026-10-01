@@ -4,9 +4,18 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useEntitlements } from "@/lib/entitlements";
 
 export const Route = createFileRoute("/_authenticated/premium")({
   component: Premium,
+  head: () => ({ meta: [
+    { title: "Planos Free e Premium | Lembre-me" },
+    { name: "description", content: "Compare os recursos dos planos Free e Premium do Lembre-me." },
+    { property: "og:title", content: "Planos Free e Premium | Lembre-me" },
+    { property: "og:description", content: "Compare os recursos dos planos Free e Premium do Lembre-me." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 const PLANS = [
@@ -20,7 +29,7 @@ const PLANS = [
       "Mensagens personalizadas",
       "Cartões com link para compartilhar",
     ],
-    current: true,
+    id: "free",
   },
   {
     name: "Premium",
@@ -33,11 +42,14 @@ const PLANS = [
       "Sugestões de presente por perfil",
       "Suporte prioritário",
     ],
-    current: false,
+    id: "premium",
   },
 ];
 
 function Premium() {
+  const entitlements = useEntitlements();
+  const currentPlan = entitlements.data?.plan ?? "free";
+
   return (
     <AppShell title="Premium" subtitle="Mais recursos para cuidar dos seus momentos">
       <div className="space-y-8">
@@ -73,7 +85,7 @@ function Premium() {
                     ))}
                   </ul>
                   <div className="mt-6 pt-2">
-                    {plan.current ? (
+                    {plan.id === currentPlan ? (
                       <Button variant="secondary" disabled className="w-full">
                         Seu plano atual
                       </Button>

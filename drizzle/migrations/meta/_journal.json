@@ -36,6 +36,13 @@
       "when": 1790296033019,
       "tag": "0004_create_memories",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1790889051109,
+      "tag": "0005_secure_plan_entitlements",
+      "breakpoints": true
     }
   ]
 }

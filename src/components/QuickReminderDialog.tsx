@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Person } from "@/lib/api";
+import { assertCanCreatePerson, isPeopleLimitError } from "@/lib/entitlements";
+import { Link } from "@tanstack/react-router";
 import { DATE_TYPES } from "@/lib/dates";
 import {
   PersonFields,
@@ -53,6 +55,7 @@ export function QuickReminderDialog({
   const [person, setPerson] = useState<PersonDraft>(emptyPersonDraft);
   const [dateDraft, setDateDraft] = useState<DateDraft>(emptyDateDraft);
   const [error, setError] = useState<string | null>(null);
+  const [limitReached, setLimitReached] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -62,6 +65,7 @@ export function QuickReminderDialog({
       setPerson(emptyPersonDraft);
       setDateDraft(emptyDateDraft);
       setError(null);
+      setLimitReached(false);
     }
   }, [open, people]);
 
@@ -77,6 +81,7 @@ export function QuickReminderDialog({
       let targetPersonId = personId;
 
       if (mode === "new") {
+        await assertCanCreatePerson();
         const { data, error: insertError } = await supabase
           .from("people")
           .insert(personPayload(person, userId))
@@ -104,7 +109,10 @@ export function QuickReminderDialog({
       toast.success("Pronto! Vamos te lembrar dessa data.");
       onOpenChange(false);
     },
-    onError: (e: Error) => setError(e.message),
+    onError: (e: Error) => {
+      setError(e.message);
+      setLimitReached(isPeopleLimitError(e));
+    },
   });
 
   return (
@@ -238,9 +246,10 @@ export function QuickReminderDialog({
           </div>
 
           {error ? (
-            <p role="alert" className="text-sm font-semibold text-destructive">
-              {error}
-            </p>
+            <div role="alert" className="space-y-2">
+              <p className="text-sm font-semibold text-destructive">{error}</p>
+              {limitReached ? <Button asChild type="button" variant="secondary" size="sm"><Link to="/premium">Conhecer o Premium</Link></Button> : null}
+            </div>
           ) : null}
 
           <DialogFooter>

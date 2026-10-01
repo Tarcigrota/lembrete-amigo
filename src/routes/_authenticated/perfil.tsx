@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEntitlements } from "@/lib/entitlements";
 
 export const Route = createFileRoute("/_authenticated/perfil")({
   component: Perfil,
@@ -18,6 +19,7 @@ function Perfil() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [fullName, setFullName] = useState("");
+  const entitlements = useEntitlements();
 
   const profile = useQuery({
     queryKey: ["profile"],
@@ -79,6 +81,10 @@ function Perfil() {
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Como quer ser chamado(a)?"
               />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Plano atual</Label>
+              <p className="text-sm font-semibold capitalize">{entitlements.data?.plan ?? "free"}</p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="email">E-mail</Label>

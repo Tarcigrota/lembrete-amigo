@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep the first Memories nucleus inside each person's detail page; memories are private, person-owned CRUD records with photos in the private `memory-photos` bucket, avoiding a standalone feed until that product phase is requested.
+- Treat `profiles.plan` plus database entitlement functions as the plan source of truth; UI checks only improve guidance because direct writes remain database-enforced.

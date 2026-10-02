@@ -22,14 +22,17 @@ export const PREMIUM_FEATURES = [
 ] as const;
 
 export type PremiumFeature = (typeof PREMIUM_FEATURES)[number];
-export type AppFeature = PremiumFeature | "dates" | "reminders" | "messages" | "basic_cards" | "card_sharing";
+export const FREE_FEATURES = ["dates", "reminders", "messages", "basic_cards", "card_sharing"] as const;
+export type FreeFeature = (typeof FREE_FEATURES)[number];
+export type AppFeature = PremiumFeature | FreeFeature;
 
 export function isPremium(plan: AppPlan) {
   return plan === "premium";
 }
 
 export function canUseFeature(plan: AppPlan, feature: AppFeature) {
-  return !PREMIUM_FEATURES.includes(feature as PremiumFeature) || isPremium(plan);
+  if (FREE_FEATURES.includes(feature as FreeFeature)) return true;
+  return PREMIUM_FEATURES.includes(feature as PremiumFeature) && isPremium(plan);
 }
 
 export function canCreatePerson(plan: AppPlan, peopleCount: number) {

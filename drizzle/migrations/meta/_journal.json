@@ -43,6 +43,13 @@
       "when": 1790889051109,
       "tag": "0005_secure_plan_entitlements",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1790916828771,
+      "tag": "0006_deny_unknown_plan_features",
+      "breakpoints": true
     }
   ]
 }

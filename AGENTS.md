@@ -11,3 +11,4 @@
 
 - Keep the first Memories nucleus inside each person's detail page; memories are private, person-owned CRUD records with photos in the private `memory-photos` bucket, avoiding a standalone feed until that product phase is requested.
 - Treat `profiles.plan` plus database entitlement functions as the plan source of truth; UI checks only improve guidance because direct writes remain database-enforced.
+- Store Premium card photos as private `card-photos` objects plus ordered `card_photos` rows; shared views receive only short-lived signed URLs from the server.

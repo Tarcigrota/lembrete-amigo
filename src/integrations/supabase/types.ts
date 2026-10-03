@@ -14,14 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      card_photos: {
+        Row: {
+          card_id: string
+          created_at: string
+          id: string
+          position: number
+          storage_path: string
+          user_id: string
+        }
+        Insert: {
+          card_id: string
+          created_at?: string
+          id?: string
+          position: number
+          storage_path: string
+          user_id: string
+        }
+        Update: {
+          card_id?: string
+          created_at?: string
+          id?: string
+          position?: number
+          storage_path?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_photos_card_owner_fkey"
+            columns: ["card_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       cards: {
         Row: {
           created_at: string
           custom_color: string | null
+          decorative_elements: string[]
           frame_id: string | null
           id: string
           message: string
           person_id: string | null
+          photo_layout: string
           share_slug: string
           template_id: string | null
           theme: string
@@ -32,10 +69,12 @@ export type Database = {
         Insert: {
           created_at?: string
           custom_color?: string | null
+          decorative_elements?: string[]
           frame_id?: string | null
           id?: string
           message: string
           person_id?: string | null
+          photo_layout?: string
           share_slug?: string
           template_id?: string | null
           theme?: string
@@ -46,10 +85,12 @@ export type Database = {
         Update: {
           created_at?: string
           custom_color?: string | null
+          decorative_elements?: string[]
           frame_id?: string | null
           id?: string
           message?: string
           person_id?: string | null
+          photo_layout?: string
           share_slug?: string
           template_id?: string | null
           theme?: string

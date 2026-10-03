@@ -15,6 +15,7 @@ export const PREMIUM_FEATURES = [
   "premium_frames",
   "card_photos",
   "multiple_card_photos",
+  "decorative_elements",
   "full_message_history",
   "gift_suggestions",
   "memory_context_ai",

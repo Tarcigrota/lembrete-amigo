@@ -44,6 +44,7 @@ export type Message = {
 
 export type CardRow = {
   id: string;
+  user_id: string;
   person_id: string | null;
   title: string;
   message: string;
@@ -51,6 +52,8 @@ export type CardRow = {
   custom_color: string | null;
   frame_id: string | null;
   template_id: string | null;
+  photo_layout: string;
+  decorative_elements: string[];
   share_slug: string;
   created_at: string;
 };

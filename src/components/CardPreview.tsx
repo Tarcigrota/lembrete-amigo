@@ -1,6 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cardThemeClass } from "@/lib/dates";
-import { isValidCardColor, normalizeCardFrame } from "@/lib/card-design";
+import {
+  isValidCardColor,
+  normalizeCardFrame,
+  normalizeDecorations,
+  normalizePhotoLayout,
+  premiumThemeClass,
+} from "@/lib/card-design";
 import { cn } from "@/lib/utils";
 
 type CardPreviewProps = {
@@ -9,11 +15,51 @@ type CardPreviewProps = {
   theme?: string | null;
   customColor?: string | null;
   frameId?: string | null;
+  photos?: string[];
+  photoLayout?: string | null;
+  decorations?: string[] | null;
   footer?: ReactNode;
   className?: string;
   titleClassName?: string;
   messageClassName?: string;
 };
+
+function DecorationArtwork({ decorations }: { decorations: string[] | null | undefined }) {
+  const items = normalizeDecorations(decorations);
+  if (!items.length) return null;
+  const glyphs: Record<string, string[]> = {
+    sparkles: ["✦", "✧"], hearts: ["♡", "♥"], leaves: ["❧", "❦"],
+    stars: ["★", "☆"], confetti: ["◆", "●"], ornaments: ["—", "◇"],
+  };
+  return <div aria-hidden className="pointer-events-none absolute inset-0 z-[1] overflow-hidden opacity-70">
+    {items.map((item, index) => <div key={item} className={cn(
+      "absolute flex gap-2 text-xl",
+      index % 3 === 0 && "right-5 top-4",
+      index % 3 === 1 && "bottom-4 left-5",
+      index % 3 === 2 && "bottom-5 right-6",
+    )}>{glyphs[item]?.map((glyph, glyphIndex) => <span key={`${glyph}-${glyphIndex}`}>{glyph}</span>)}</div>)}
+  </div>;
+}
+
+function PhotoComposition({ photos, layout }: { photos: string[]; layout: string | null | undefined }) {
+  const normalized = normalizePhotoLayout(layout);
+  if (!photos.length || normalized === "none") return null;
+  const visible = photos.slice(0, normalized === "single" ? 1 : normalized === "duo" ? 2 : normalized === "trio" ? 3 : 4);
+  return <div className={cn(
+    "relative z-10 mb-5 grid h-40 w-full gap-1.5 overflow-hidden rounded-xl bg-background/15",
+    normalized === "single" && "grid-cols-1",
+    normalized === "duo" && "grid-cols-2",
+    normalized === "trio" && "grid-cols-2 grid-rows-2",
+    normalized === "grid" && "grid-cols-2 grid-rows-2",
+  )}>
+    {visible.map((url, index) => <img
+      key={`${url}-${index}`}
+      src={url}
+      alt=""
+      className={cn("size-full min-h-0 object-cover", normalized === "trio" && index === 0 && "row-span-2")}
+    />)}
+  </div>;
+}
 
 type FrameArtworkProps = {
   frameId: string | null | undefined;
@@ -126,6 +172,9 @@ export function CardPreview({
   theme,
   customColor,
   frameId,
+  photos = [],
+  photoLayout,
+  decorations,
   footer,
   className,
   titleClassName,
@@ -142,12 +191,14 @@ export function CardPreview({
       className={cn(
         "relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 text-white shadow-lg",
         normalizedFrame === "minimal" && "px-14 py-20",
-        !hasCustomColor && cardThemeClass(theme),
+        !hasCustomColor && (premiumThemeClass(theme) ?? cardThemeClass(theme)),
         className,
       )}
       style={style}
     >
       <FrameArtwork frameId={normalizedFrame} />
+      <DecorationArtwork decorations={decorations} />
+      <PhotoComposition photos={photos} layout={photoLayout} />
       <div className="relative z-10">
         <p className={cn("font-display text-xl font-semibold", titleClassName)}>
           {title || "Título do cartão"}

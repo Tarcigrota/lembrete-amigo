@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Mail, Pencil, Plus, Share2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api, type CardRow } from "@/lib/api";
+import { deleteCardPhotoFiles } from "@/lib/card-photos";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell, EmptyState } from "@/components/AppShell";
 import { CardPreview } from "@/components/CardPreview";
@@ -30,9 +31,11 @@ function Cartoes() {
 
   const people = useQuery({ queryKey: ["people"], queryFn: api.people });
   const cards = useQuery({ queryKey: ["cards"], queryFn: api.cards });
+  const cardPhotos = useQuery({ queryKey: ["card-photos"], queryFn: api.cardPhotos });
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
+      await deleteCardPhotoFiles(id);
       const { error } = await supabase.from("cards").delete().eq("id", id);
       if (error) throw new Error(error.message);
     },
@@ -98,6 +101,10 @@ function Cartoes() {
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {(cards.data ?? []).map((card) => {
             const person = people.data?.find((p) => p.id === card.person_id);
+            const photos = (cardPhotos.data ?? [])
+              .filter((photo) => photo.card_id === card.id)
+              .map((photo) => photo.url)
+              .filter((url): url is string => Boolean(url));
             return (
               <li key={card.id} className="space-y-2">
                 <CardPreview
@@ -106,6 +113,9 @@ function Cartoes() {
                   theme={card.theme}
                   customColor={card.custom_color}
                   frameId={card.frame_id}
+                  photos={photos}
+                  photoLayout={card.photo_layout}
+                  decorations={card.decorative_elements}
                   className="min-h-52"
                   messageClassName="line-clamp-5"
                   footer={person ? <p className="text-xs opacity-90">Para {person.name}</p> : null}

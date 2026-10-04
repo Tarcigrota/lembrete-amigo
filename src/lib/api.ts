@@ -58,6 +58,16 @@ export type CardRow = {
   created_at: string;
 };
 
+export type CardPhotoRow = {
+  id: string;
+  user_id: string;
+  card_id: string;
+  storage_path: string;
+  position: number;
+  created_at: string;
+  url: string | null;
+};
+
 export type NotificationRow = {
   id: string;
   person_id: string | null;
@@ -109,6 +119,14 @@ export const api = {
     unwrap<CardRow[]>(
       supabase.from("cards").select("*").order("created_at", { ascending: false }) as never,
     ),
+  cardPhotos: async () => {
+    const { data, error } = await supabase.from("card_photos").select("*").order("position");
+    if (error) throw new Error(error.message);
+    return Promise.all((data ?? []).map(async (photo) => {
+      const signed = await supabase.storage.from("card-photos").createSignedUrl(photo.storage_path, 60 * 60);
+      return { ...photo, url: signed.data?.signedUrl ?? null } as CardPhotoRow;
+    }));
+  },
   memories: () =>
     unwrap<Memory[]>(
       supabase.from("memories").select("*").order("date", { ascending: false }) as never,

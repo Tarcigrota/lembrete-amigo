@@ -52,6 +52,9 @@ function SharedCard() {
               theme={card.data.theme}
               customColor={card.data.custom_color}
               frameId={card.data.frame_id}
+              photos={card.data.photos}
+              photoLayout={card.data.photo_layout}
+              decorations={card.data.decorative_elements}
               className="min-h-72 rounded-3xl border border-white/15 p-8 shadow-2xl"
               titleClassName="text-3xl"
               messageClassName="mt-5 text-base leading-relaxed"

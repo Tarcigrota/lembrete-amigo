@@ -75,15 +75,3 @@ export async function deleteCardPhotoFiles(cardId: string) {
     if (removed.error) throw new Error(removed.error.message);
   }
 }
-
-export async function reorderCardPhotos(photos: CardPhoto[]) {
-  for (let index = 0; index < photos.length; index += 1) {
-    const temporaryPosition = index + MAX_CARD_PHOTOS;
-    const temporary = await supabase.from("card_photos").update({ position: temporaryPosition }).eq("id", photos[index].id);
-    if (temporary.error) throw new Error(temporary.error.message);
-  }
-  for (let index = 0; index < photos.length; index += 1) {
-    const updated = await supabase.from("card_photos").update({ position: index }).eq("id", photos[index].id);
-    if (updated.error) throw new Error(updated.error.message);
-  }
-}

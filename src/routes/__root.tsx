@@ -111,6 +111,8 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
+        {/* Rodapé padrão TEMPO+ — https://tempomais.com.br/rodape.js atualiza todos os sistemas */}
+        <script src="https://tempomais.com.br/rodape.js" defer />
         <Scripts />
       </body>
     </html>

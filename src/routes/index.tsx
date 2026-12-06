@@ -185,6 +185,7 @@ function Landing() {
 
       <footer className="relative z-10 border-t border-border/60 px-5 py-8 text-center text-xs text-landing-muted">
         Lembre-me — feito para quem gosta de cuidar das pessoas.
+        <div id="tempo-rodape" className="mt-3" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />
       </footer>
     </div>
   );
